@@ -1578,7 +1578,7 @@ StatTable_ALL <- full_join(StatTable_W,StatTable_E) |>
   arrange(CV_RMSE)
 ```
 
-```{r}
+```{r, echo=FALSE}
 kable(StatTable_ALL, format = "html")
 ```
 
