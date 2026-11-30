@@ -1,4 +1,4 @@
-=======
+---
 title: "Communities and Violent Crimes"
 subtitle: "Exploring relationships between Violent Crimes and Other Variables"
 author: "IBS <br> William, Fotini, Ankita"
@@ -13,7 +13,6 @@ output:
       highlightStyle: github
       highlightLines: true
       countIncrementalSlides: false
-      
 ---
 
 ```{r install-package, include = FALSE, eval = FALSE}

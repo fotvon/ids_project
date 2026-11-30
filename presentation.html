@@ -4,7 +4,7 @@
     <title>Communities and Violent Crimes</title>
     <meta charset="utf-8" />
     <meta name="author" content="IBS   William, Fotini, Ankita" />
-    <meta name="date" content="2026-11-23" />
+    <meta name="date" content="2026-11-25" />
     <script src="libs/header-attrs-2.32/header-attrs.js"></script>
     <link rel="stylesheet" href="styles.css" type="text/css" />
   </head>
@@ -25,7 +25,7 @@ class: center, middle, inverse, title-slide
 ### University of Edinburgh
 ]
 .date[
-### 2026-11-23
+### 2026-11-25
 ]
 
 ---
@@ -128,6 +128,14 @@ class: middle, center
 ## Modeling Violent Crimes based on Wealth
 
 
+
+
+```
+## Joining with `by = join_by(Variable)`
+```
+
+&lt;img src="presentation_files/figure-html/Cor-vs-Eq W-1.png" alt="" width="80%" /&gt;
+
 ---
 
 class: middle, center
@@ -141,6 +149,13 @@ class: middle, center
 
 
 
+
+```
+## Joining with `by = join_by(Variable)`
+```
+
+&lt;img src="presentation_files/figure-html/Cor-vs-Eq I-1.png" alt="" width="80%" /&gt;
+
 ---
 class: middle, center
 # Analysing Occupation and Violent Crimes
@@ -152,6 +167,13 @@ class: middle, center
 &lt;img src="presentation_files/figure-html/Occupation-1.png" alt="" width="80%" style="display: block; margin: auto;" /&gt;
 
 
+
+
+```
+## Joining with `by = join_by(Variable)`
+```
+
+&lt;img src="presentation_files/figure-html/Cor-vs-Eq O-1.png" alt="" width="80%" /&gt;
 
 ---
 class: middle, center
@@ -165,11 +187,16 @@ class: middle, center
 
 
 
+
+```
+## Joining with `by = join_by(Variable)`
+```
+
+&lt;img src="presentation_files/figure-html/Cor-vs-Eq E-1.png" alt="" width="80%" /&gt;
+
 ---
 class: middle, center
 # Analysing Police Data and Violent Crimes
-
-
 
 ---
 
@@ -180,27 +207,47 @@ class: middle, center
 
 
 
+
+```
+## Joining with `by = join_by(Variable)`
+```
+
+&lt;img src="presentation_files/figure-html/Cor-vs-Eq P-1.png" alt="" width="80%" /&gt;
+
 ---
 
 ## Analysing All Variables Together
+
+
 
 ---
 
 ## Comparing Models
 
 
-``` r
-StatTable_ALL &lt;- full_join(StatTable_W,StatTable_E) |&gt; 
-  full_join(StatTable_I) |&gt; 
-  full_join(StatTable_O) |&gt; 
-  full_join(StatTable_P)
+```
+## Joining with `by = join_by(Model, CV_RSqrd_Train, RSqrd_Test, AdjRSqrd_Train,
+## CV_RMSE, NumOfPred)`
+## Joining with `by = join_by(Model, CV_RSqrd_Train, RSqrd_Test, AdjRSqrd_Train,
+## CV_RMSE, NumOfPred)`
+## Joining with `by = join_by(Model, CV_RSqrd_Train, RSqrd_Test, AdjRSqrd_Train,
+## CV_RMSE, NumOfPred)`
+## Joining with `by = join_by(Model, CV_RSqrd_Train, RSqrd_Test, AdjRSqrd_Train,
+## CV_RMSE, NumOfPred)`
+## Joining with `by = join_by(Model, CV_RSqrd_Train, RSqrd_Test, AdjRSqrd_Train,
+## CV_RMSE, NumOfPred)`
 ```
 
 ```
-## Joining with `by = join_by(Model, RSqrd, AdjRSqrd, RMSE, NumOfPred)`
-## Joining with `by = join_by(Model, RSqrd, AdjRSqrd, RMSE, NumOfPred)`
-## Joining with `by = join_by(Model, RSqrd, AdjRSqrd, RMSE, NumOfPred)`
-## Joining with `by = join_by(Model, RSqrd, AdjRSqrd, RMSE, NumOfPred)`
+## # A tibble: 6 × 6
+##   Model            CV_RSqrd_Train RSqrd_Test AdjRSqrd_Train CV_RMSE NumOfPred
+##   &lt;chr&gt;                     &lt;dbl&gt;      &lt;dbl&gt;          &lt;dbl&gt;   &lt;dbl&gt;     &lt;dbl&gt;
+## 1 Model Income              0.412      0.404          0.418   0.177         6
+## 2 Model Education           0.283      0.279          0.281   0.197         3
+## 3 Model Wealth              0.266      0.296          0.267   0.199         3
+## 4 Model Occupation          0.27       0.252          0.267   0.199         4
+## 5 Model All                 0.497      0.551          0.561   0.202        22
+## 6 Model Police              0.116      0.137          0.095   0.274         6
 ```
 
 
@@ -216,6 +263,13 @@ class: middle, center
 
 ---
 
+
+
+
+
+
+
+ 
 # Layouts
 
 You can use plain text
