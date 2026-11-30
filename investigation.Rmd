@@ -48,6 +48,11 @@ communities_clean_df <- communities_clean_df[, colMeans(is.na(communities_clean_
 ```
 
 ```{r}
+
+
+```
+
+```{r}
 #lets see some summary statistics of the data. Lets check the mean.
 #More of these statisitcs can be found in the "data/communities.names".
 
