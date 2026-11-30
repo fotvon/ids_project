@@ -4,8 +4,12 @@
     <title>Communities and Violent Crimes</title>
     <meta charset="utf-8" />
     <meta name="author" content="IBS   William, Fotini, Ankita" />
-    <meta name="date" content="2026-11-29" />
+    <meta name="date" content="2026-11-30" />
     <script src="libs/header-attrs-2.32/header-attrs.js"></script>
+    <link href="libs/panelset-0.3.0/panelset.css" rel="stylesheet" />
+    <script src="libs/panelset-0.3.0/panelset.js"></script>
+    <script src="libs/kePrint-0.0.1/kePrint.js"></script>
+    <link href="libs/lightable-0.0.1/lightable.css" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" type="text/css" />
   </head>
   <body>
@@ -25,7 +29,7 @@ class: center, middle, inverse, title-slide
 ### University of Edinburgh
 ]
 .date[
-### 2026-11-29
+### 2026-11-30
 ]
 
 ---
@@ -45,7 +49,9 @@ class: center, middle, inverse, title-slide
 
 class: center, middle
 
-## Is there a relationship between violent crimes and other groups of variables?
+#Research Question:
+
+## What community statistics, in categories such as wealth, income, education, occupation and police operations, have the greatest effect on the amount of violent crimes in the community?
 
 ---
 class: center
@@ -111,48 +117,51 @@ LemasSwFTPerPop&lt;br&gt;
 ####Response Variable : ViolentCrimesPerPop
 
 ---
-## Normalised Values
-.pull-left[
+class: middle
+
+##Normalised Values
+
+.left-column[
 `$$\Large X_{normalised}=\frac{X_{value}-X_{min}}{X_{max}-X_{min}}$$`
-Using this transformation on the data, it positions all values between the value of 0 and 1, with the smallest values at 0, and the largest at 1.
+This transformation positions all values between the value of 0 and 1, with the smallest values at 0, and the largest at 1.
 
 
-Note: This preserves the distribution, relative mean, median, standard deviation and all other statistical values.
+This transformation also preserves the distribution, relative mean, median and other statistical values.
 ]
 
 .pull-right[
-&lt;img src="presentation_files/figure-html/ExampleNorm-1.png" alt="" width="540" height="480" /&gt;
+
+&lt;img src="presentation_files/figure-html/ExampleNorm-1.png" alt="" width="600" height="400" /&gt;
 
 ]
 ---
 
-class: middle, center
+class: inverse, middle, center
 # Analysing Wealth and Violent Crimes
 
 ---
+class: center
 ## Summary Statistics of Wealth Variables
 
 
 
 
-&lt;table&gt;
+
+.panelset[
+
+.panel[.panel-name[Statisics Table]
+
+&lt;table class="table" style="margin-left: auto; margin-right: auto;"&gt;
  &lt;thead&gt;
   &lt;tr&gt;
    &lt;th style="text-align:left;"&gt; Variable &lt;/th&gt;
    &lt;th style="text-align:right;"&gt; Mean &lt;/th&gt;
    &lt;th style="text-align:right;"&gt; Median &lt;/th&gt;
-   &lt;th style="text-align:right;"&gt; SD &lt;/th&gt;
-   &lt;th style="text-align:right;"&gt; Correlation &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; Strd.Dev &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; Cor.Crimes &lt;/th&gt;
   &lt;/tr&gt;
  &lt;/thead&gt;
 &lt;tbody&gt;
-  &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; medIncome.numeric &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.361 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.32 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.209 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; -0.424 &lt;/td&gt;
-  &lt;/tr&gt;
   &lt;tr&gt;
    &lt;td style="text-align:left;"&gt; perCapInc.numeric &lt;/td&gt;
    &lt;td style="text-align:right;"&gt; 0.350 &lt;/td&gt;
@@ -161,11 +170,11 @@ class: middle, center
    &lt;td style="text-align:right;"&gt; -0.352 &lt;/td&gt;
   &lt;/tr&gt;
   &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; PctPopUnderPov.numeric &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.303 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.25 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.228 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.522 &lt;/td&gt;
+   &lt;td style="text-align:left;"&gt; medIncome.numeric &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.361 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.32 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.209 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; -0.424 &lt;/td&gt;
   &lt;/tr&gt;
   &lt;tr&gt;
    &lt;td style="text-align:left;"&gt; ViolentCrimesPerPop.numeric &lt;/td&gt;
@@ -174,23 +183,29 @@ class: middle, center
    &lt;td style="text-align:right;"&gt; 0.233 &lt;/td&gt;
    &lt;td style="text-align:right;"&gt; 1.000 &lt;/td&gt;
   &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; PctPopUnderPov.numeric &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.303 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.25 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.228 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.522 &lt;/td&gt;
+  &lt;/tr&gt;
 &lt;/tbody&gt;
 &lt;/table&gt;
 
+]
 
----
-class: center, middle
+.panel[.panel-name[Correlation Ranking]
 
-## Corelation of Wealth &amp; Crimes
+&lt;img src="presentation_files/figure-html/Analyse wealth-1.png" alt="" width="80%" height="450" /&gt;
 
-&lt;img src="presentation_files/figure-html/Analyse wealth-1.png" alt="" width="80%" height="550" /&gt;
+]]
 ---
 ## Modeling Crimes &amp; All Wealth Variables
 
 
 
-.pull-left[
-
+.left-column[
 `$$\widehat{ViolentCrimesPerPop} = \beta_0 + \sum_{i=1}^{n}\beta_i Variable_i$$`
 &lt;table&gt;
  &lt;thead&gt;
@@ -218,65 +233,19 @@ class: center, middle
   &lt;/tr&gt;
 &lt;/tbody&gt;
 &lt;/table&gt;
-
 ]
 
 
 .pull-right[
 
-####Look at residuals vs predicted value
-
-&lt;img src="presentation_files/figure-html/PlotsW-1.png" alt="" width="280%" /&gt;
+&lt;img src="presentation_files/figure-html/PlotsW-1.png" alt="" width="500%" /&gt;
 
 ]
 
 
 
----
-## Wealth Model Via Backwards Elimination
 
 
-
-####Best/Smallest RMSE:  0.1985
-
-.pull-left[
-
-`$$\widehat{ViolentCrimesPerPop} = \beta_0 + \sum_{i=1}^{n}\beta_i Variable_i$$`
-
-&lt;table&gt;
- &lt;thead&gt;
-  &lt;tr&gt;
-   &lt;th style="text-align:left;"&gt; Variable &lt;/th&gt;
-   &lt;th style="text-align:right;"&gt; Coefficient &lt;/th&gt;
-  &lt;/tr&gt;
- &lt;/thead&gt;
-&lt;tbody&gt;
-  &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; (Intercept) &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.0885249 &lt;/td&gt;
-  &lt;/tr&gt;
-  &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; medIncome.numeric &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; -0.1521778 &lt;/td&gt;
-  &lt;/tr&gt;
-  &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; perCapInc.numeric &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.1484508 &lt;/td&gt;
-  &lt;/tr&gt;
-  &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; PctPopUnderPov.numeric &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.5018332 &lt;/td&gt;
-  &lt;/tr&gt;
-&lt;/tbody&gt;
-&lt;/table&gt;
-
-]
-
-
-.pull-right[
-####Look at residuals vs predicted value
-&lt;img src="presentation_files/figure-html/Plots_bestW-1.png" alt="" width="280%" /&gt;
-]
 
 
 
@@ -303,44 +272,28 @@ class: middle, center
 
 
 
+.panelset[
+
+.panel[.panel-name[Statisics Table]
+
+
 &lt;table&gt;
  &lt;thead&gt;
   &lt;tr&gt;
    &lt;th style="text-align:left;"&gt; Variable &lt;/th&gt;
    &lt;th style="text-align:right;"&gt; Mean &lt;/th&gt;
    &lt;th style="text-align:right;"&gt; Median &lt;/th&gt;
-   &lt;th style="text-align:right;"&gt; SD &lt;/th&gt;
-   &lt;th style="text-align:right;"&gt; Correlation &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; Strd.Dev &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; Cor.Crimes &lt;/th&gt;
   &lt;/tr&gt;
  &lt;/thead&gt;
 &lt;tbody&gt;
-  &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; ViolentCrimesPerPop.numeric &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.238 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.150 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.233 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 1.000 &lt;/td&gt;
-  &lt;/tr&gt;
   &lt;tr&gt;
    &lt;td style="text-align:left;"&gt; pctWWage.numeric &lt;/td&gt;
    &lt;td style="text-align:right;"&gt; 0.558 &lt;/td&gt;
    &lt;td style="text-align:right;"&gt; 0.560 &lt;/td&gt;
    &lt;td style="text-align:right;"&gt; 0.183 &lt;/td&gt;
    &lt;td style="text-align:right;"&gt; -0.306 &lt;/td&gt;
-  &lt;/tr&gt;
-  &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; pctWFarmSelf.numeric &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.292 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.230 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.204 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; -0.153 &lt;/td&gt;
-  &lt;/tr&gt;
-  &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; pctWInvInc.numeric &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.496 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.480 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.178 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; -0.576 &lt;/td&gt;
   &lt;/tr&gt;
   &lt;tr&gt;
    &lt;td style="text-align:left;"&gt; pctWSocSec.numeric &lt;/td&gt;
@@ -350,6 +303,13 @@ class: middle, center
    &lt;td style="text-align:right;"&gt; 0.118 &lt;/td&gt;
   &lt;/tr&gt;
   &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; pctWRetire.numeric &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.479 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.470 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.168 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; -0.098 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
    &lt;td style="text-align:left;"&gt; pctWPubAsst.numeric &lt;/td&gt;
    &lt;td style="text-align:right;"&gt; 0.318 &lt;/td&gt;
    &lt;td style="text-align:right;"&gt; 0.260 &lt;/td&gt;
@@ -357,28 +317,45 @@ class: middle, center
    &lt;td style="text-align:right;"&gt; 0.575 &lt;/td&gt;
   &lt;/tr&gt;
   &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; pctWRetire.numeric &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.479 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.470 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.168 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; -0.098 &lt;/td&gt;
+   &lt;td style="text-align:left;"&gt; pctWInvInc.numeric &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.496 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.480 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.178 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; -0.576 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; pctWFarmSelf.numeric &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.292 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.230 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.204 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; -0.153 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; ViolentCrimesPerPop.numeric &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.238 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.150 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.233 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 1.000 &lt;/td&gt;
   &lt;/tr&gt;
 &lt;/tbody&gt;
 &lt;/table&gt;
 
+]
 
----
-class: center, middle
+.panel[.panel-name[Correlation Rankings]
 
 ## Corelation of Income &amp; Crimes
 
 &lt;img src="presentation_files/figure-html/Analyse Income-1.png" alt="" width="80%" height="550" /&gt;
+
+]]
+
 ---
 ## Modeling Crimes &amp; All Income Variables
 
 
 
-.pull-left[
+.left-column[
 
 `$$\widehat{ViolentCrimesPerPop} = \beta_0 + \sum_{i=1}^{n}\beta_i Variable_i$$`
 &lt;table&gt;
@@ -423,73 +400,17 @@ class: center, middle
 ]
 
 
-.pull-right[
+.right-column[
 
 ####Look at residuals vs predicted value
 
-&lt;img src="presentation_files/figure-html/PlotsI-1.png" alt="" width="280%" /&gt;
+&lt;img src="presentation_files/figure-html/PlotsI-1.png" alt="" width="350%" /&gt;
 
 ]
 
 
 
----
-## Income Model Via Backwards Elimination
 
-
-
-####Best/Smallest RMSE:  0.1772
-
-.pull-left[
-
-`$$\widehat{ViolentCrimesPerPop} = \beta_0 + \sum_{i=1}^{n}\beta_i Variable_i$$`
-
-&lt;table&gt;
- &lt;thead&gt;
-  &lt;tr&gt;
-   &lt;th style="text-align:left;"&gt; Variable &lt;/th&gt;
-   &lt;th style="text-align:right;"&gt; Coefficient &lt;/th&gt;
-  &lt;/tr&gt;
- &lt;/thead&gt;
-&lt;tbody&gt;
-  &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; (Intercept) &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.9255117 &lt;/td&gt;
-  &lt;/tr&gt;
-  &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; pctWWage.numeric &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; -0.4670021 &lt;/td&gt;
-  &lt;/tr&gt;
-  &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; pctWFarmSelf.numeric &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; -0.2063549 &lt;/td&gt;
-  &lt;/tr&gt;
-  &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; pctWInvInc.numeric &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; -0.3981770 &lt;/td&gt;
-  &lt;/tr&gt;
-  &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; pctWSocSec.numeric &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; -0.3463736 &lt;/td&gt;
-  &lt;/tr&gt;
-  &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; pctWPubAsst.numeric &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.2234295 &lt;/td&gt;
-  &lt;/tr&gt;
-  &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; pctWRetire.numeric &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; -0.1610200 &lt;/td&gt;
-  &lt;/tr&gt;
-&lt;/tbody&gt;
-&lt;/table&gt;
-
-]
-
-
-.pull-right[
-####Look at residuals vs predicted value
-&lt;img src="presentation_files/figure-html/Plots_bestI-1.png" alt="" width="280%" /&gt;
-]
 
 
 
@@ -517,6 +438,9 @@ class: middle, center
 
 
 
+.panelset[
+
+.panel[.panel-name[Statisics Table]
 
 &lt;table&gt;
  &lt;thead&gt;
@@ -524,8 +448,8 @@ class: middle, center
    &lt;th style="text-align:left;"&gt; Variable &lt;/th&gt;
    &lt;th style="text-align:right;"&gt; Mean &lt;/th&gt;
    &lt;th style="text-align:right;"&gt; Median &lt;/th&gt;
-   &lt;th style="text-align:right;"&gt; SD &lt;/th&gt;
-   &lt;th style="text-align:right;"&gt; Correlation &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; Strd.Dev &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; Cor.Crimes &lt;/th&gt;
   &lt;/tr&gt;
  &lt;/thead&gt;
 &lt;tbody&gt;
@@ -551,35 +475,36 @@ class: middle, center
    &lt;td style="text-align:right;"&gt; -0.332 &lt;/td&gt;
   &lt;/tr&gt;
   &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; PctEmplManu.numeric &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.396 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.37 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.202 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; -0.045 &lt;/td&gt;
-  &lt;/tr&gt;
-  &lt;tr&gt;
    &lt;td style="text-align:left;"&gt; PctEmplProfServ.numeric &lt;/td&gt;
    &lt;td style="text-align:right;"&gt; 0.441 &lt;/td&gt;
    &lt;td style="text-align:right;"&gt; 0.41 &lt;/td&gt;
    &lt;td style="text-align:right;"&gt; 0.175 &lt;/td&gt;
    &lt;td style="text-align:right;"&gt; -0.071 &lt;/td&gt;
   &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; PctEmplManu.numeric &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.396 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.37 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.202 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; -0.045 &lt;/td&gt;
+  &lt;/tr&gt;
 &lt;/tbody&gt;
 &lt;/table&gt;
 
+]
 
----
-class: center, middle
-
-## Corelation of Occupation &amp; Crimes
+.panel[.panel-name[Correlation Rankings]
 
 &lt;img src="presentation_files/figure-html/Analyse Occ-1.png" alt="" width="80%" height="550" /&gt;
+
+]]
+
 ---
 ## Modeling Crimes &amp; All Occupation Variables
 
 
 
-.pull-left[
+.left-column[
 
 `$$\widehat{ViolentCrimesPerPop} = \beta_0 + \sum_{i=1}^{n}\beta_i Variable_i$$`
 &lt;table&gt;
@@ -616,61 +541,18 @@ class: center, middle
 ]
 
 
-.pull-right[
+.right-column[
 
 ####Look at residuals vs predicted value
 
-&lt;img src="presentation_files/figure-html/PlotsO-1.png" alt="" width="280%" /&gt;
+&lt;img src="presentation_files/figure-html/PlotsO-1.png" alt="" width="350%" /&gt;
 
 ]
 
 
 
----
-## Occupation Model Via Backwards Elimination
 
 
-
-####Best/Smallest RMSE:  0.199
-
-.pull-left[
-
-`$$\widehat{ViolentCrimesPerPop} = \beta_0 + \sum_{i=1}^{n}\beta_i Variable_i$$`
-
-&lt;table&gt;
- &lt;thead&gt;
-  &lt;tr&gt;
-   &lt;th style="text-align:left;"&gt; Variable &lt;/th&gt;
-   &lt;th style="text-align:right;"&gt; Coefficient &lt;/th&gt;
-  &lt;/tr&gt;
- &lt;/thead&gt;
-&lt;tbody&gt;
-  &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; (Intercept) &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.1717966 &lt;/td&gt;
-  &lt;/tr&gt;
-  &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; PctUnemployed.numeric &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.5760497 &lt;/td&gt;
-  &lt;/tr&gt;
-  &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; PctEmplManu.numeric &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; -0.1874693 &lt;/td&gt;
-  &lt;/tr&gt;
-  &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; PctEmplProfServ.numeric &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; -0.1580659 &lt;/td&gt;
-  &lt;/tr&gt;
-&lt;/tbody&gt;
-&lt;/table&gt;
-
-]
-
-
-.pull-right[
-####Look at residuals vs predicted value
-&lt;img src="presentation_files/figure-html/Plots_bestO-1.png" alt="" width="280%" /&gt;
-]
 
 
 
@@ -699,6 +581,9 @@ class: middle, center
 
 
 
+.panelset[
+
+.panel[.panel-name[Statisics Table]
 
 &lt;table&gt;
  &lt;thead&gt;
@@ -706,8 +591,8 @@ class: middle, center
    &lt;th style="text-align:left;"&gt; Variable &lt;/th&gt;
    &lt;th style="text-align:right;"&gt; Mean &lt;/th&gt;
    &lt;th style="text-align:right;"&gt; Median &lt;/th&gt;
-   &lt;th style="text-align:right;"&gt; SD &lt;/th&gt;
-   &lt;th style="text-align:right;"&gt; Correlation &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; Strd.Dev &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; Cor.Crimes &lt;/th&gt;
   &lt;/tr&gt;
  &lt;/thead&gt;
 &lt;tbody&gt;
@@ -719,18 +604,18 @@ class: middle, center
    &lt;td style="text-align:right;"&gt; 1.000 &lt;/td&gt;
   &lt;/tr&gt;
   &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; PctLess9thGrade.numeric &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.316 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.27 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.213 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.411 &lt;/td&gt;
-  &lt;/tr&gt;
-  &lt;tr&gt;
    &lt;td style="text-align:left;"&gt; PctNotHSGrad.numeric &lt;/td&gt;
    &lt;td style="text-align:right;"&gt; 0.383 &lt;/td&gt;
    &lt;td style="text-align:right;"&gt; 0.36 &lt;/td&gt;
    &lt;td style="text-align:right;"&gt; 0.203 &lt;/td&gt;
    &lt;td style="text-align:right;"&gt; 0.483 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; PctLess9thGrade.numeric &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.316 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.27 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.213 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.411 &lt;/td&gt;
   &lt;/tr&gt;
   &lt;tr&gt;
    &lt;td style="text-align:left;"&gt; PctBSorMore.numeric &lt;/td&gt;
@@ -742,19 +627,19 @@ class: middle, center
 &lt;/tbody&gt;
 &lt;/table&gt;
 
+]
 
----
-class: center, middle
+.panel[.panel-name[Statisics Table]
 
-## Corelation of Education &amp; Crimes
 
 &lt;img src="presentation_files/figure-html/Analyse Edu-1.png" alt="" width="80%" height="550" /&gt;
+]]
 ---
 ## Modeling Crimes &amp; All Occupation Variables
 
 
 
-.pull-left[
+.left-column[
 
 `$$\widehat{ViolentCrimesPerPop} = \beta_0 + \sum_{i=1}^{n}\beta_i Variable_i$$`
 &lt;table&gt;
@@ -787,61 +672,17 @@ class: center, middle
 ]
 
 
-.pull-right[
+.right-column[
 
 ####Look at residuals vs predicted value
 
-&lt;img src="presentation_files/figure-html/PlotsE-1.png" alt="" width="280%" /&gt;
+&lt;img src="presentation_files/figure-html/PlotsE-1.png" alt="" width="350%" /&gt;
 
 ]
 
 
 
----
-## Education Model Via Backwards Elimination
 
-
-
-####Best/Smallest RMSE:  0.1969
-
-.pull-left[
-
-`$$\widehat{ViolentCrimesPerPop} = \beta_0 + \sum_{i=1}^{n}\beta_i Variable_i$$`
-
-&lt;table&gt;
- &lt;thead&gt;
-  &lt;tr&gt;
-   &lt;th style="text-align:left;"&gt; Variable &lt;/th&gt;
-   &lt;th style="text-align:right;"&gt; Coefficient &lt;/th&gt;
-  &lt;/tr&gt;
- &lt;/thead&gt;
-&lt;tbody&gt;
-  &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; (Intercept) &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; -0.2553702 &lt;/td&gt;
-  &lt;/tr&gt;
-  &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; PctLess9thGrade.numeric &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; -0.7190295 &lt;/td&gt;
-  &lt;/tr&gt;
-  &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; PctNotHSGrad.numeric &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 1.5461775 &lt;/td&gt;
-  &lt;/tr&gt;
-  &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; PctBSorMore.numeric &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.3524370 &lt;/td&gt;
-  &lt;/tr&gt;
-&lt;/tbody&gt;
-&lt;/table&gt;
-
-]
-
-
-.pull-right[
-####Look at residuals vs predicted value
-&lt;img src="presentation_files/figure-html/Plots_bestE-1.png" alt="" width="280%" /&gt;
-]
 
 
 
@@ -872,6 +713,9 @@ class: middle, center
 
 
 
+.panelset[
+
+.panel[.panel-name[Statisics Table]
 
 &lt;table&gt;
  &lt;thead&gt;
@@ -879,75 +723,68 @@ class: middle, center
    &lt;th style="text-align:left;"&gt; Variable &lt;/th&gt;
    &lt;th style="text-align:right;"&gt; Mean &lt;/th&gt;
    &lt;th style="text-align:right;"&gt; Median &lt;/th&gt;
-   &lt;th style="text-align:right;"&gt; SD &lt;/th&gt;
-   &lt;th style="text-align:right;"&gt; Correlation &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; Strd.Dev &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; Cor.Crimes &lt;/th&gt;
   &lt;/tr&gt;
  &lt;/thead&gt;
 &lt;tbody&gt;
   &lt;tr&gt;
    &lt;td style="text-align:left;"&gt; ViolentCrimesPerPop.numeric &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.238 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.15 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.233 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.441 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.39 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.276 &lt;/td&gt;
    &lt;td style="text-align:right;"&gt; 1.000 &lt;/td&gt;
   &lt;/tr&gt;
   &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; LemasSwFTFieldPerPop.numeric &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; NA &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; NA &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; NA &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; NA &lt;/td&gt;
-  &lt;/tr&gt;
-  &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; LemasPctPolicOnPatr.numeric &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; NA &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; NA &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; NA &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; NA &lt;/td&gt;
-  &lt;/tr&gt;
-  &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; LemasPctOfficDrugUn.numeric &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.094 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.00 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.240 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.349 &lt;/td&gt;
-  &lt;/tr&gt;
-  &lt;tr&gt;
    &lt;td style="text-align:left;"&gt; PolicBudgPerPop.numeric &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; NA &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; NA &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; NA &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; NA &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.195 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.15 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.165 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.096 &lt;/td&gt;
   &lt;/tr&gt;
   &lt;tr&gt;
    &lt;td style="text-align:left;"&gt; LemasSwFTPerPop.numeric &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; NA &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; NA &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; NA &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; NA &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.217 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.18 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.160 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.149 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; LemasSwFTFieldPerPop.numeric &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.246 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.21 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.155 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.156 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; LemasPctPolicOnPatr.numeric &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.699 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.75 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.214 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; -0.082 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; LemasPctOfficDrugUn.numeric &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.588 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.56 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.266 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.034 &lt;/td&gt;
   &lt;/tr&gt;
 &lt;/tbody&gt;
 &lt;/table&gt;
 
+]
 
----
-class: center, middle
-
-## Corelation of Police &amp; Crimes
-
-
-```
-## Warning: Removed 4 rows containing missing values or values outside the scale range
-## (`geom_text()`).
-```
+.panel[.panel-name[Statisics Table]
 
 &lt;img src="presentation_files/figure-html/Analyse Pol-1.png" alt="" width="80%" height="550" /&gt;
+]]
 ---
 ## Modeling Crimes &amp; All Occupation Variables
 
 
 
-.pull-left[
+.left-column[
 
 `$$\widehat{ViolentCrimesPerPop} = \beta_0 + \sum_{i=1}^{n}\beta_i Variable_i$$`
 &lt;table&gt;
@@ -987,69 +824,22 @@ class: center, middle
 ]
 
 
-.pull-right[
+.right-column[
 ####Look at residuals vs predicted value
 
-
-```
-## Warning: Removed 420 rows containing missing values or values outside the scale range
-## (`geom_point()`).
-```
-
-&lt;img src="presentation_files/figure-html/PlotsP-1.png" alt="" width="280%" /&gt;
+&lt;img src="presentation_files/figure-html/PlotsP-1.png" alt="" width="350%" /&gt;
 ]
 
 
 
----
-## Occupation Model Via Backwards Elimination
 
 
 
-####Best/Smallest RMSE:  0.279
-
-.pull-left[
-
-`$$\widehat{ViolentCrimesPerPop} = \beta_0 + \sum_{i=1}^{n}\beta_i Variable_i$$`
-
-&lt;table&gt;
- &lt;thead&gt;
-  &lt;tr&gt;
-   &lt;th style="text-align:left;"&gt; Variable &lt;/th&gt;
-   &lt;th style="text-align:right;"&gt; Coefficient &lt;/th&gt;
-  &lt;/tr&gt;
- &lt;/thead&gt;
-&lt;tbody&gt;
-  &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; (Intercept) &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.3417806 &lt;/td&gt;
-  &lt;/tr&gt;
-  &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; LemasSwFTFieldPerPop.numeric &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.3803558 &lt;/td&gt;
-  &lt;/tr&gt;
-&lt;/tbody&gt;
-&lt;/table&gt;
-
-]
-
-
-.pull-right[
-####Look at residuals vs predicted value
-
-```
-## Warning: Removed 420 rows containing missing values or values outside the scale range
-## (`geom_point()`).
-```
-
-&lt;img src="presentation_files/figure-html/Plots_bestP-1.png" alt="" width="280%" /&gt;
-]
 
 
 
----
 
-## Analysing All Best Variables Together
+
 
 
 ---
@@ -1057,15 +847,10 @@ class: center, middle
 ## Comparing Models
 
 
-```
-## Joining with `by = join_by(Model, CV_RSqrd_Train, RSqrd_Test, AdjRSqrd_Train,
-## CV_RMSE, NumOfPred)`
-## Joining with `by = join_by(Model, CV_RSqrd_Train, RSqrd_Test, AdjRSqrd_Train,
-## CV_RMSE, NumOfPred)`
-## Joining with `by = join_by(Model, CV_RSqrd_Train, RSqrd_Test, AdjRSqrd_Train,
-## CV_RMSE, NumOfPred)`
-## Joining with `by = join_by(Model, CV_RSqrd_Train, RSqrd_Test, AdjRSqrd_Train,
-## CV_RMSE, NumOfPred)`
+
+
+``` r
+kable(StatTable_ALL, format = "html")
 ```
 
 &lt;table&gt;
@@ -1081,43 +866,51 @@ class: center, middle
  &lt;/thead&gt;
 &lt;tbody&gt;
   &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; Model All Wealth &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.422 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.404 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.418 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.1770363 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 6 &lt;/td&gt;
-  &lt;/tr&gt;
-  &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; Model Best Wealth &lt;/td&gt;
+   &lt;td style="text-align:left;"&gt; Model All Income &lt;/td&gt;
    &lt;td style="text-align:right;"&gt; 0.419 &lt;/td&gt;
    &lt;td style="text-align:right;"&gt; 0.404 &lt;/td&gt;
    &lt;td style="text-align:right;"&gt; 0.418 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.1771740 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.1771262 &lt;/td&gt;
    &lt;td style="text-align:right;"&gt; 6 &lt;/td&gt;
   &lt;/tr&gt;
   &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; Model Best Educ. &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.285 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.279 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.281 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.1969108 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 3 &lt;/td&gt;
+   &lt;td style="text-align:left;"&gt; Model Best Income &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.419 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.404 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.418 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.1771262 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 6 &lt;/td&gt;
   &lt;/tr&gt;
   &lt;tr&gt;
    &lt;td style="text-align:left;"&gt; Model All Educ. &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.282 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.290 &lt;/td&gt;
    &lt;td style="text-align:right;"&gt; 0.279 &lt;/td&gt;
    &lt;td style="text-align:right;"&gt; 0.281 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.1969338 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.1968750 &lt;/td&gt;
    &lt;td style="text-align:right;"&gt; 3 &lt;/td&gt;
   &lt;/tr&gt;
   &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; Model Best Wealth &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.271 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.296 &lt;/td&gt;
+   &lt;td style="text-align:left;"&gt; Model Best Educ. &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.290 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.279 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.281 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.1968750 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 3 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; Model All Occupation &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.273 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.252 &lt;/td&gt;
    &lt;td style="text-align:right;"&gt; 0.267 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.1984977 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.1987018 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 4 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; Model Best Occupation &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.273 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.252 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.267 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.1987018 &lt;/td&gt;
    &lt;td style="text-align:right;"&gt; 3 &lt;/td&gt;
   &lt;/tr&gt;
   &lt;tr&gt;
@@ -1129,41 +922,121 @@ class: center, middle
    &lt;td style="text-align:right;"&gt; 3 &lt;/td&gt;
   &lt;/tr&gt;
   &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; Model All Occupation &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.268 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.252 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.267 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.1990308 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 4 &lt;/td&gt;
-  &lt;/tr&gt;
-  &lt;tr&gt;
    &lt;td style="text-align:left;"&gt; Model Best Wealth &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.269 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.252 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.273 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.296 &lt;/td&gt;
    &lt;td style="text-align:right;"&gt; 0.267 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.1991235 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 4 &lt;/td&gt;
-  &lt;/tr&gt;
-  &lt;tr&gt;
-   &lt;td style="text-align:left;"&gt; Model All Police &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.072 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.010 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.033 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.2776799 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 5 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.1988589 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 3 &lt;/td&gt;
   &lt;/tr&gt;
   &lt;tr&gt;
    &lt;td style="text-align:left;"&gt; Model Best Police &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.119 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.001 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.035 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.2780248 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 2 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; Model All Police &lt;/td&gt;
    &lt;td style="text-align:right;"&gt; 0.059 &lt;/td&gt;
    &lt;td style="text-align:right;"&gt; 0.010 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.036 &lt;/td&gt;
-   &lt;td style="text-align:right;"&gt; 0.2868982 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.033 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.2833045 &lt;/td&gt;
    &lt;td style="text-align:right;"&gt; 5 &lt;/td&gt;
   &lt;/tr&gt;
 &lt;/tbody&gt;
 &lt;/table&gt;
 
 
+
+---
+
+### Modeling Best Predictive Variables
+
+
+
+.pull-left[
+
+&lt;table&gt;
+ &lt;thead&gt;
+  &lt;tr&gt;
+   &lt;th style="text-align:left;"&gt; Variable &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; Coefficient &lt;/th&gt;
+  &lt;/tr&gt;
+ &lt;/thead&gt;
+&lt;tbody&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; (Intercept) &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.4382270 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; medIncome.numeric &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; -0.2820854 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; perCapInc.numeric &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.4528444 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; pctWWage.numeric &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; -0.0863161 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; pctWFarmSelf.numeric &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; -0.1421152 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; pctWInvInc.numeric &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; -0.6069467 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; pctWSocSec.numeric &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; -0.1644947 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; pctWPubAsst.numeric &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.3391886 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; PctUnemployed.numeric &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; -0.1001094 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; PctEmplManu.numeric &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; -0.1991836 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; PctEmplProfServ.numeric &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; -0.1305207 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; PctLess9thGrade.numeric &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; -0.4399167 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; PctNotHSGrad.numeric &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.7690538 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; PctBSorMore.numeric &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.3301163 &lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+]
+
+
+.right-column[
+#### Using Backwards Elimination
+
+#### Equation of the Model
+`$$\widehat{ViolentCrimesPerPop} = \beta_0 + \sum_{i=1}^{n}\beta_i Variable_i$$`
+
+####Look at residuals vs predicted value
+
+&lt;img src="presentation_files/figure-html/PlotsBest-1.png" alt="" width="350%" /&gt;
+]
 ---
 
 ## Conclusion

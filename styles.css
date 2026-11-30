@@ -40,12 +40,12 @@
 
   /* Colors */
   --text-color: #000;
-  --header-color: ##4979da;
+  --header-color: ##5570aa;
   --background-color: #FFF;
   --link-color: rgb(249, 38, 114);
   --code-highlight-color: rgba(255,255,0,0.5);
   --inverse-text-color: #FFF;
-  --inverse-background-color: #4979da;
+  --inverse-background-color: #5570aa;
   --inverse-header-color: #F1F1F1;
   --inverse-link-color: rgb(249, 38, 114);
   --title-slide-background-color: #272822;
