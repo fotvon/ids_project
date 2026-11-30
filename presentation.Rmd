@@ -24,6 +24,10 @@ output:
 install.packages('xaringan')
 ```
 
+```{r panel-set, echo=FALSE}
+xaringanExtra::use_panelset()
+```
+
 ```{r load-packages, include = FALSE}
 # Add any additional packages you need to this chunk
 library(tidyverse)
@@ -33,6 +37,7 @@ library(rmarkdown)
 library(palmerpenguins)
 library(knitr)
 library(xaringanthemer)
+library(kableExtra)
 ```
 
 ```{r setup, include=FALSE}
@@ -50,21 +55,7 @@ communities_clean <- read.csv("data/communities_heading.data") |>
            LemasGangUnitDeploy.numeric == 1 ~ "Yes",
            LemasGangUnitDeploy.numeric == 0 ~ "No",
            LemasGangUnitDeploy.numeric == 0.5 ~ "PrtTime"
-         )) |> 
-  mutate(risk = case_when(
-      ViolentCrimesPerPop.numeric <= 1/7 ~ "Very Low Risk",
-      ViolentCrimesPerPop.numeric >1/7 & ViolentCrimesPerPop.numeric <= 2/7 ~ "Low Risk",
-      ViolentCrimesPerPop.numeric >2/7 & ViolentCrimesPerPop.numeric <= 3/7 ~ "Slightly low Risk",
-      ViolentCrimesPerPop.numeric >3/7 & ViolentCrimesPerPop.numeric <= 4/7 ~ "Somewhat Risk",
-      ViolentCrimesPerPop.numeric >4/7 & ViolentCrimesPerPop.numeric <= 5/7 ~ "Slightly High Risk",
-      ViolentCrimesPerPop.numeric >5/7 & ViolentCrimesPerPop.numeric <= 6/7 ~ "High Risk",
-      ViolentCrimesPerPop.numeric >6/7 ~ "Very High Risk"
-    ))
-
-factor_order <- c("Very Low Risk","Low Risk","Slightly low Risk","Somewhat Risk","Slightly High Risk","High Risk","Very High Risk") |> 
-  as.factor()
-
-communities_clean$risk <- factor(communities_clean$risk, levels = factor_order)
+         ))
 
 ```
 
@@ -86,23 +77,14 @@ communities_mod <- linear_reg() |>
 communities_nnet_mod <- multinom_reg() |> 
   set_engine("nnet")
 
-
-#Variable List
-Variables <- c("ViolentCrimesPerPop.numeric","medIncome.numeric","perCapInc.numeric","PctPopUnderPov.numeric","pctWWage.numeric","pctWFarmSelf.numeric","pctWInvInc.numeric","pctWSocSec.numeric","pctWPubAsst.numeric","pctWRetire.numeric","PctUnemployed.numeric","PctEmploy.numeric","PctEmplManu.numeric","PctEmplProfServ.numeric","PctLess9thGrade.numeric","PctNotHSGrad.numeric","PctBSorMore.numeric","LemasSwFTFieldPerPop.numeric","LemasPctPolicOnPatr.numeric","LemasPctOfficDrugUn.numeric","PolicBudgPerPop.numeric","LemasSwFTPerPop.numeric","LemasGangUnitDeploy.numeric")
-
 Best_remaining <- character(0)
-```
-
-```{r include=FALSE}
-#Background image
-style_xaringan(
-  title_slide_background_image = "img/confetti.jpg"
-)
 ```
 
 class: center, middle
 
-## Is there a relationship between violent crimes and other groups of variables?
+#Research Question:
+
+## What community statistics, in categories such as wealth, income, education, occupation and police operations, have the greatest effect on the amount of violent crimes in the community?
 
 ---
 class: center
@@ -168,17 +150,21 @@ LemasSwFTPerPop<br>
 ####Response Variable : ViolentCrimesPerPop
 
 ---
-## Normalised Values
-.pull-left[
+class: middle
+
+##Normalised Values
+
+.left-column[
 $$\Large X_{normalised}=\frac{X_{value}-X_{min}}{X_{max}-X_{min}}$$
-Using this transformation on the data, it positions all values between the value of 0 and 1, with the smallest values at 0, and the largest at 1.
+This transformation positions all values between the value of 0 and 1, with the smallest values at 0, and the largest at 1.
 
 
-Note: This preserves the distribution, relative mean, median, standard deviation and all other statistical values.
+This transformation also preserves the distribution, relative mean, median and other statistical values.
 ]
 
 .pull-right[
-```{r ExampleNorm, out.width=540, out.height=480, echo=FALSE}
+
+```{r ExampleNorm,out.height=400,out.width=600, echo=FALSE}
 Example_Norm_Val <- tibble( Value = c(83,24,47,56,96,18,87,100,164,28,196,123,12,16,123,67,44,57,68,48,32,91,38,29,29,17,67,91,125,127,113,153,78,86,89,59,99,49,78,58,69,79,40,98,97,69,58,39,97,172,112,123,53,143,110,109,102,119,67,68,69,72,75,75,76,79,74))
 
 Example_Norm_Val <- Example_Norm_Val |> 
@@ -207,10 +193,11 @@ Example_Norm_Val |>
 ]
 ---
 
-class: middle, center
+class: inverse, middle, center
 # Analysing Wealth and Violent Crimes
 
 ---
+class: center
 ## Summary Statistics of Wealth Variables
 
 ```{r Variables-TblesW , include = FALSE}
@@ -234,7 +221,7 @@ SummaryStats <- communities_select |>
   mutate(
     Mean = round(mean(Value), digits = 3),
     Median = median(Value),
-    SD = round(sd(Value), digits = 3)
+    Strd.Dev = round(sd(Value), digits = 3)
   )|> 
   select(-Value) |> 
   unique()
@@ -244,22 +231,27 @@ Cor <- communities_select |>
   pivot_longer(
     cols = everything(),
     names_to = "Variable",
-    values_to = "Correlation"
+    values_to = "Cor.Crimes"
   )
 
-SummaryStats <- full_join(SummaryStats, Cor)
+SummaryStats <- full_join(SummaryStats, Cor) |> 
+  arrange(desc(Cor))
 ```
+
+.panelset[
+
+.panel[.panel-name[Statisics Table]
+
 ```{r PasteWStat, echo = FALSE}
-kable(SummaryStats, format = "html")
+kable(SummaryStats, format = "html") |> 
+  kable_styling(latex_options = "scale_down")
 ```
 
+]
 
----
-class: center, middle
+.panel[.panel-name[Correlation Ranking]
 
-## Corelation of Wealth & Crimes
-
-```{r Analyse wealth,out.height=550,echo=FALSE}
+```{r Analyse wealth, out.height=450,echo=FALSE}
 #Correlation Heat Map plot
 communities_select |> 
   summarise(mutate(
@@ -288,8 +280,9 @@ ggplot(aes(x="ViolentCrime",y=reorder(Variable,Value), fill = Value))+
     fill = "Correlation (r)"
   )
 
-
 ```
+
+]]
 ---
 ## Modeling Crimes & All Wealth Variables
 
@@ -351,47 +344,44 @@ StatTable_All <- tibble(Model = c("Model All Wealth"),
                    NumOfPred = c(nrow(summary(recipe))-1))
 ```
 
-.pull-left[
-
+.left-column[
 $$\widehat{ViolentCrimesPerPop} = \beta_0 + \sum_{i=1}^{n}\beta_i Variable_i$$
 ```{r Equation_Table_All, echo = FALSE}
 
 kable(Equation_all, format = "html")
 
 ```
-
 ]
 
 
 .pull-right[
 
-####Look at residuals vs predicted value
-
-```{r PlotsW,out.width="280%",echo=FALSE}
+```{r PlotsW,out.width="500%",echo=FALSE}
 Predict |> 
 ggplot(
   aes(x = .pred,
-      y = resid)
+      y = resid,
+      colour = ViolentCrimesPerPop.numeric)
 )+
-  geom_point( colour = "steelblue", alpha = 0.7)+
+  geom_point(alpha = 0.7)+
+  scale_colour_gradient(
+    low = "steelblue",
+    high = "coral"
+  ) +
   theme_bw()+
   labs(
     x = "Predict Value",
-    y = "Residual Value"
+    y = "Residual Value",
+    colour = "Crime",
+    title = "Residual Value Against Predicted Value"
   )
-
 ```
 
 ]
 
 
 
----
-## Wealth Model Via Backwards Elimination
-
 ```{r Model Best W, include=FALSE}
-folds <- vfold_cv(training_data, v = 10)
-
 #Define the rmse function
 cv_rmse <- function(drop){
   workflow() |> 
@@ -454,43 +444,6 @@ StatTable_Best <- tibble(Model = c("Model Best Wealth"),
 Best_remaining <- c(Best_remaining, remaining)
 ```
 
-```{r Remaining W, echo=FALSE}
-list_Best <- character(0)
-list_Best <- paste( "####Best/Smallest RMSE: ", round(best, digits = 4))
-
-asis_output(list_Best)
-```
-
-.pull-left[
-
-$$\widehat{ViolentCrimesPerPop} = \beta_0 + \sum_{i=1}^{n}\beta_i Variable_i$$
-
-```{r Equation_Table_Best, echo = FALSE}
-
-kable(Equation_best, format = "html")
-
-```
-
-]
-
-
-.pull-right[
-####Look at residuals vs predicted value
-```{r Plots_bestW,out.width="280%",echo=FALSE}
-Predict |> 
-ggplot(
-  aes(x = .pred,
-      y = resid)
-)+
-  geom_point( colour = "steelblue", alpha = 0.7)+
-  theme_bw()+
-  labs(
-    x = "Predict Value",
-    y = "Residual Value"
-  )
-
-```
-]
 
 ```{r StatTable_W, include=FALSE}
 StatTable_W <- full_join(StatTable_All, StatTable_Best)
@@ -536,7 +489,7 @@ SummaryStats <- communities_select |>
   mutate(
     Mean = round(mean(Value), digits = 3),
     Median = median(Value),
-    SD = round(sd(Value), digits = 3)
+    Strd.Dev = round(sd(Value), digits = 3)
   )|> 
   select(-Value) |> 
   unique()
@@ -546,21 +499,25 @@ Cor <- communities_select |>
   pivot_longer(
     cols = everything(),
     names_to = "Variable",
-    values_to = "Correlation"
+    values_to = "Cor.Crimes"
   )
 
-SummaryStats <- full_join(SummaryStats, Cor)
+SummaryStats <- full_join(SummaryStats, Cor) |> 
+  arrange(desc(Cor))
 ```
+
+.panelset[
+
+.panel[.panel-name[Statisics Table]
+
 
 ```{r PasteIStat, echo = FALSE}
 kable(SummaryStats, format = "html")
 ```
 
+]
 
----
-class: center, middle
-
-## Corelation of Income & Crimes
+.panel[.panel-name[Correlation Rankings]
 
 ```{r Analyse Income,out.height=550,echo=FALSE}
 #Correlation Heat Map plot
@@ -588,11 +545,15 @@ ggplot(aes(x="ViolentCrime",y=reorder(Variable,Value), fill = Value))+
     title = "Wealth & Crime Correlation",
     x = "",
     y = "",
-    fill = "Correlation (r)"
+    fill = "Correlation (r)",
+    title = "Correlation of Income and Crimes"
   )
 
 
 ```
+
+]]
+
 ---
 ## Modeling Crimes & All Income Variables
 
@@ -654,7 +615,7 @@ StatTable_All <- tibble(Model = c("Model All Income"),
                    NumOfPred = c(nrow(summary(recipe))-1))
 ```
 
-.pull-left[
+.left-column[
 
 $$\widehat{ViolentCrimesPerPop} = \beta_0 + \sum_{i=1}^{n}\beta_i Variable_i$$
 ```{r Equation_Table_All2, echo = FALSE}
@@ -666,35 +627,34 @@ kable(Equation_all, format = "html")
 ]
 
 
-.pull-right[
+.right-column[
 
 ####Look at residuals vs predicted value
 
-```{r PlotsI,out.width="280%",echo=FALSE}
+```{r PlotsI,out.width="350%",echo=FALSE}
 Predict |> 
 ggplot(
   aes(x = .pred,
-      y = resid)
+      y = resid,
+      colour = ViolentCrimesPerPop.numeric)
 )+
-  geom_point( colour = "steelblue", alpha = 0.7)+
+  geom_point(alpha = 0.7)+
+  scale_colour_gradient(
+    low = "steelblue",
+    high = "coral"
+  ) +
   theme_bw()+
   labs(
     x = "Predict Value",
-    y = "Residual Value"
+    y = "Residual Value",
+    colour = "Crime"
   )
-
 ```
 
 ]
 
 
-
----
-## Income Model Via Backwards Elimination
-
 ```{r Model Best I, include=FALSE}
-folds <- vfold_cv(training_data, v = 10)
-
 #Define the rmse function
 cv_rmse <- function(drop){
   workflow() |> 
@@ -757,43 +717,6 @@ StatTable_Best <- tibble(Model = c("Model Best Income"),
 Best_remaining <- c(Best_remaining, remaining)
 ```
 
-```{r Remaining I, echo=FALSE}
-list_Best <- character(0)
-list_Best <- paste( "####Best/Smallest RMSE: ", round(best, digits = 4))
-
-asis_output(list_Best)
-```
-
-.pull-left[
-
-$$\widehat{ViolentCrimesPerPop} = \beta_0 + \sum_{i=1}^{n}\beta_i Variable_i$$
-
-```{r Equation_Table_Best2, echo = FALSE}
-
-kable(Equation_best, format = "html")
-
-```
-
-]
-
-
-.pull-right[
-####Look at residuals vs predicted value
-```{r Plots_bestI,out.width="280%",echo=FALSE}
-Predict |> 
-ggplot(
-  aes(x = .pred,
-      y = resid)
-)+
-  geom_point( colour = "steelblue", alpha = 0.7)+
-  theme_bw()+
-  labs(
-    x = "Predict Value",
-    y = "Residual Value"
-  )
-
-```
-]
 
 ```{r StatTable_I, include=FALSE}
 StatTable_I <- full_join(StatTable_All, StatTable_Best)
@@ -841,7 +764,7 @@ SummaryStats <- communities_select |>
   mutate(
     Mean = round(mean(Value), digits = 3),
     Median = median(Value),
-    SD = round(sd(Value), digits = 3)
+    Strd.Dev = round(sd(Value), digits = 3)
   )|> 
   select(-Value) |> 
   unique()
@@ -851,21 +774,23 @@ Cor <- communities_select |>
   pivot_longer(
     cols = everything(),
     names_to = "Variable",
-    values_to = "Correlation"
+    values_to = "Cor.Crimes"
   )
 
-SummaryStats <- full_join(SummaryStats, Cor)
+SummaryStats <- full_join(SummaryStats, Cor) |> 
+  arrange(desc(Cor))
 ```
+.panelset[
+
+.panel[.panel-name[Statisics Table]
 
 ```{r PasteOStat, echo = FALSE}
 kable(SummaryStats, format = "html")
 ```
 
+]
 
----
-class: center, middle
-
-## Corelation of Occupation & Crimes
+.panel[.panel-name[Correlation Rankings]
 
 ```{r Analyse Occ,out.height=550,echo=FALSE}
 #Correlation Heat Map plot
@@ -893,11 +818,15 @@ ggplot(aes(x="ViolentCrime",y=reorder(Variable,Value), fill = Value))+
     title = "Occupation & Crime Correlation",
     x = "",
     y = "",
-    fill = "Correlation (r)"
+    fill = "Correlation (r)",
+    title = "Correlation of Occupation and Crimes"
   )
 
 
 ```
+
+]]
+
 ---
 ## Modeling Crimes & All Occupation Variables
 
@@ -959,7 +888,7 @@ StatTable_All <- tibble(Model = c("Model All Occupation"),
                    NumOfPred = c(nrow(summary(recipe))-1))
 ```
 
-.pull-left[
+.left-column[
 
 $$\widehat{ViolentCrimesPerPop} = \beta_0 + \sum_{i=1}^{n}\beta_i Variable_i$$
 ```{r Equation_Table_All3, echo = FALSE}
@@ -971,21 +900,27 @@ kable(Equation_all, format = "html")
 ]
 
 
-.pull-right[
+.right-column[
 
 ####Look at residuals vs predicted value
 
-```{r PlotsO,out.width="280%",echo=FALSE}
+```{r PlotsO,out.width="350%",echo=FALSE}
 Predict |> 
 ggplot(
   aes(x = .pred,
-      y = resid)
+      y = resid,
+      colour = ViolentCrimesPerPop.numeric)
 )+
-  geom_point( colour = "steelblue", alpha = 0.7)+
+  geom_point(alpha = 0.7)+
+  scale_colour_gradient(
+    low = "steelblue",
+    high = "coral"
+  ) +
   theme_bw()+
   labs(
     x = "Predict Value",
-    y = "Residual Value"
+    y = "Residual Value",
+    colour = "Crime"
   )
 
 ```
@@ -994,12 +929,7 @@ ggplot(
 
 
 
----
-## Occupation Model Via Backwards Elimination
-
 ```{r Model Best O, include=FALSE}
-folds <- vfold_cv(training_data, v = 10)
-
 #Define the rmse function
 cv_rmse <- function(drop){
   workflow() |> 
@@ -1062,43 +992,6 @@ StatTable_Best <- tibble(Model = c("Model Best Occupation"),
 Best_remaining <- c(Best_remaining, remaining)
 ```
 
-```{r Remaining O, echo=FALSE}
-list_Best <- character(0)
-list_Best <- paste( "####Best/Smallest RMSE: ", round(best, digits = 4))
-
-asis_output(list_Best)
-```
-
-.pull-left[
-
-$$\widehat{ViolentCrimesPerPop} = \beta_0 + \sum_{i=1}^{n}\beta_i Variable_i$$
-
-```{r Equation_Table_Best3, echo = FALSE}
-
-kable(Equation_best, format = "html")
-
-```
-
-]
-
-
-.pull-right[
-####Look at residuals vs predicted value
-```{r Plots_bestO,out.width="280%",echo=FALSE}
-Predict |> 
-ggplot(
-  aes(x = .pred,
-      y = resid)
-)+
-  geom_point( colour = "steelblue", alpha = 0.7)+
-  theme_bw()+
-  labs(
-    x = "Predict Value",
-    y = "Residual Value"
-  )
-
-```
-]
 
 ```{r StatTable_O, include=FALSE}
 StatTable_O <- full_join(StatTable_All, StatTable_Best)
@@ -1147,7 +1040,7 @@ SummaryStats <- communities_select |>
   mutate(
     Mean = round(mean(Value), digits = 3),
     Median = median(Value),
-    SD = round(sd(Value), digits = 3)
+    Strd.Dev = round(sd(Value), digits = 3)
   )|> 
   select(-Value) |> 
   unique()
@@ -1157,21 +1050,24 @@ Cor <- communities_select |>
   pivot_longer(
     cols = everything(),
     names_to = "Variable",
-    values_to = "Correlation"
+    values_to = "Cor.Crimes"
   )
 
-SummaryStats <- full_join(SummaryStats, Cor)
+SummaryStats <- full_join(SummaryStats, Cor) |> 
+  arrange(desc(Cor))
 ```
+.panelset[
+
+.panel[.panel-name[Statisics Table]
 
 ```{r PasteEStat, echo = FALSE}
 kable(SummaryStats, format = "html")
 ```
 
+]
 
----
-class: center, middle
+.panel[.panel-name[Statisics Table]
 
-## Corelation of Education & Crimes
 
 ```{r Analyse Edu,out.height=550,echo=FALSE}
 #Correlation Heat Map plot
@@ -1199,11 +1095,13 @@ ggplot(aes(x="ViolentCrime",y=reorder(Variable,Value), fill = Value))+
     title = "Education & Crime Correlation",
     x = "",
     y = "",
-    fill = "Correlation (r)"
+    fill = "Correlation (r)",
+    title = "Correlation of Education and Crimes"
   )
 
 
 ```
+]]
 ---
 ## Modeling Crimes & All Occupation Variables
 
@@ -1265,7 +1163,7 @@ StatTable_All <- tibble(Model = c("Model All Educ."),
                    NumOfPred = c(nrow(summary(recipe))-1))
 ```
 
-.pull-left[
+.left-column[
 
 $$\widehat{ViolentCrimesPerPop} = \beta_0 + \sum_{i=1}^{n}\beta_i Variable_i$$
 ```{r Equation_Table_All4, echo = FALSE}
@@ -1277,21 +1175,27 @@ kable(Equation_all, format = "html")
 ]
 
 
-.pull-right[
+.right-column[
 
 ####Look at residuals vs predicted value
 
-```{r PlotsE,out.width="280%",echo=FALSE}
+```{r PlotsE,out.width="350%",echo=FALSE}
 Predict |> 
 ggplot(
   aes(x = .pred,
-      y = resid)
+      y = resid,
+      colour = ViolentCrimesPerPop.numeric)
 )+
-  geom_point( colour = "steelblue", alpha = 0.7)+
+  geom_point(alpha = 0.7)+
+  scale_colour_gradient(
+    low = "steelblue",
+    high = "coral"
+  ) +
   theme_bw()+
   labs(
     x = "Predict Value",
-    y = "Residual Value"
+    y = "Residual Value",
+    colour = "Crime"
   )
 
 ```
@@ -1299,13 +1203,7 @@ ggplot(
 ]
 
 
-
----
-## Education Model Via Backwards Elimination
-
 ```{r Model Best E, include=FALSE}
-folds <- vfold_cv(training_data, v = 10)
-
 #Define the rmse function
 cv_rmse <- function(drop){
   workflow() |> 
@@ -1341,14 +1239,12 @@ Fit <- workflow() |>
   add_recipe(recipe |> step_rm(starts_with(dropped))) |> 
   fit(training_data)
 
-RMSE_RSQ <- communities_wflow |> 
+RMSE_RSQ <- Fit |> 
   fit_resamples(folds) |> 
   collect_metrics(summarize = FALSE) |> 
   select(id,.estimate,.metric) |> 
-  pivot_wider(
-    names_from = .metric,
-    values_from = .estimate
-  )
+  group_by(.metric) |> 
+  summarise( mean = mean(.estimate))
 
 Equation_best <- tidy(Fit) |> 
   select(term,estimate) |> 
@@ -1357,54 +1253,26 @@ Equation_best <- tidy(Fit) |>
     Coefficient = estimate
   )
 
+#Test the model
+Predict <- predict(Fit, testing_data) |> 
+  bind_cols(testing_data |> select(ViolentCrimesPerPop.numeric)) |> 
+  mutate(
+    resid = ViolentCrimesPerPop.numeric - .pred
+  )
+
+RSqrd_Test <- rsq(Predict, truth = ViolentCrimesPerPop.numeric, .pred)
+
 #Store some data for later comparison
 StatTable_Best <- tibble(Model = c("Model Best Educ."),
-                   CV_RSqrd_Train = round(mean(RMSE_RSQ$rsq), digits = 3),
+                   CV_RSqrd_Train = round(RMSE_RSQ |> filter(.metric == "rsq") |> pull(mean), digits = 3),
                    RSqrd_Test = round(RSqrd_Test$.estimate, digits = 3),
                    AdjRSqrd_Train = round(c(glance(Fit)$adj.r.squared), digits = 3),
-                   CV_RMSE = mean(RMSE_RSQ$rmse),
+                   CV_RMSE = best,
                    NumOfPred = c(length(remaining)))
 
 Best_remaining <- c(Best_remaining, remaining)
 ```
 
-```{r Remaining E, echo=FALSE}
-list_Best <- character(0)
-list_Best <- paste( "####Best/Smallest RMSE: ", round(best, digits = 4))
-
-asis_output(list_Best)
-```
-
-.pull-left[
-
-$$\widehat{ViolentCrimesPerPop} = \beta_0 + \sum_{i=1}^{n}\beta_i Variable_i$$
-
-```{r Equation_Table_Best4, echo = FALSE}
-
-kable(Equation_best, format = "html")
-
-```
-
-]
-
-
-.pull-right[
-####Look at residuals vs predicted value
-```{r Plots_bestE,out.width="280%",echo=FALSE}
-Predict |> 
-ggplot(
-  aes(x = .pred,
-      y = resid)
-)+
-  geom_point( colour = "steelblue", alpha = 0.7)+
-  theme_bw()+
-  labs(
-    x = "Predict Value",
-    y = "Residual Value"
-  )
-
-```
-]
 
 ```{r StatTable_E, include=FALSE}
 StatTable_E <- full_join(StatTable_All, StatTable_Best)
@@ -1456,7 +1324,7 @@ SummaryStats <- communities_select |>
   mutate(
     Mean = round(mean(Value), digits = 3),
     Median = median(Value),
-    SD = round(sd(Value), digits = 3)
+    Strd.Dev = round(sd(Value), digits = 3)
   )|> 
   select(-Value) |> 
   unique()
@@ -1466,21 +1334,23 @@ Cor <- communities_select |>
   pivot_longer(
     cols = everything(),
     names_to = "Variable",
-    values_to = "Correlation"
+    values_to = "Cor.Crimes"
   )
 
-SummaryStats <- full_join(SummaryStats, Cor)
+SummaryStats <- full_join(SummaryStats, Cor) |> 
+  arrange(desc(Cor))
 ```
+.panelset[
+
+.panel[.panel-name[Statisics Table]
 
 ```{r PastePStat, echo = FALSE}
 kable(SummaryStats, format = "html")
 ```
 
+]
 
----
-class: center, middle
-
-## Corelation of Police & Crimes
+.panel[.panel-name[Statisics Table]
 
 ```{r Analyse Pol,out.height=550,echo=FALSE}
 #Correlation Heat Map plot
@@ -1508,11 +1378,13 @@ ggplot(aes(x="ViolentCrime",y=reorder(Variable,Value), fill = Value))+
     title = "Police & Crime Correlation",
     x = "",
     y = "",
-    fill = "Correlation (r)"
+    fill = "Correlation (r)",
+    title = "Correlation of Police and Crimes"
   )
 
 
 ```
+]]
 ---
 ## Modeling Crimes & All Occupation Variables
 
@@ -1576,7 +1448,7 @@ StatTable_All <- tibble(Model = c("Model All Police"),
                    NumOfPred = c(nrow(summary(recipe))-1))
 ```
 
-.pull-left[
+.left-column[
 
 $$\widehat{ViolentCrimesPerPop} = \beta_0 + \sum_{i=1}^{n}\beta_i Variable_i$$
 ```{r Equation_Table_All5, echo = FALSE}
@@ -1587,20 +1459,26 @@ kable(Equation_all, format = "html")
 ]
 
 
-.pull-right[
+.right-column[
 ####Look at residuals vs predicted value
 
-```{r PlotsP,out.width="280%",echo=FALSE}
+```{r PlotsP,out.width="350%",echo=FALSE}
 Predict |> 
 ggplot(
   aes(x = .pred,
-      y = resid)
+      y = resid,
+      colour = ViolentCrimesPerPop.numeric)
 )+
-  geom_point( colour = "steelblue", alpha = 0.7)+
+  geom_point(alpha = 0.7)+
+  scale_colour_gradient(
+    low = "steelblue",
+    high = "coral"
+  ) +
   theme_bw()+
   labs(
     x = "Predict Value",
-    y = "Residual Value"
+    y = "Residual Value",
+    colour = "Crime"
   )
 
 ```
@@ -1608,12 +1486,7 @@ ggplot(
 
 
 
----
-## Occupation Model Via Backwards Elimination
-
 ```{r Model Best P, include=FALSE}
-folds <- vfold_cv(training_data, v = 10)
-
 #Define the rmse function
 cv_rmse <- function(drop){
   workflow() |> 
@@ -1680,58 +1553,16 @@ StatTable_Best <- tibble(Model = c("Model Best Police"),
                    CV_RMSE = best,
                    NumOfPred = c(length(remaining)))
 
-Best_remaining <- c(Best_remaining, remaining)
-```
-
-```{r Remaining P, echo=FALSE}
-list_Best <- character(0)
-list_Best <- paste( "####Best/Smallest RMSE: ", round(best, digits = 4))
-
-asis_output(list_Best)
-```
-
-.pull-left[
-
-$$\widehat{ViolentCrimesPerPop} = \beta_0 + \sum_{i=1}^{n}\beta_i Variable_i$$
-
-```{r Equation_Table_Best5, echo = FALSE}
-
-kable(Equation_best, format = "html")
 
 ```
 
-]
-
-
-.pull-right[
-####Look at residuals vs predicted value
-```{r Plots_bestP,out.width="280%",echo=FALSE}
-Predict |> 
-ggplot(
-  aes(x = .pred,
-      y = resid)
-)+
-  geom_point( colour = "steelblue", alpha = 0.7)+
-  theme_bw()+
-  labs(
-    x = "Predict Value",
-    y = "Residual Value"
-  )
-
-```
-]
 
 ```{r StatTable_P, include=FALSE}
 StatTable_P <- full_join(StatTable_All, StatTable_Best)
 ```
 
----
 
-## Analysing All Best Variables Together
 
-.pull-left[
-$$\widehat{ViolentCrimesPerPop} = \beta_0 + \sum_{i=1}^{n}\beta_i Variable_i$$
-]
 
 
 
@@ -1740,7 +1571,6 @@ $$\widehat{ViolentCrimesPerPop} = \beta_0 + \sum_{i=1}^{n}\beta_i Variable_i$$
 ## Comparing Models
 
 ```{r Comparison, include=FALSE}
-
 StatTable_ALL <- full_join(StatTable_W,StatTable_E) |> 
   full_join(StatTable_I) |> 
   full_join(StatTable_O) |> 
@@ -1752,6 +1582,136 @@ StatTable_ALL <- full_join(StatTable_W,StatTable_E) |>
 kable(StatTable_ALL, format = "html")
 ```
 
+
+
+---
+
+### Modeling Best Predictive Variables
+
+```{r Best, include=FALSE}
+#Select the necessary columns from the training and test data
+training_data <- train |>
+  select(ViolentCrimesPerPop.numeric,Best_remaining)
+testing_data <- test |>
+    select(ViolentCrimesPerPop.numeric,Best_remaining) 
+
+folds <- vfold_cv(training_data, v = 10)
+
+#Make the recipe for the Models
+recipe <- recipe(ViolentCrimesPerPop.numeric ~ ., data = training_data) |> 
+  step_naomit() |> 
+  step_dummy(all_nominal(), -all_outcomes()) |> 
+  step_zv(all_predictors())
+
+#Define the rmse function
+cv_rmse <- function(drop){
+  workflow() |> 
+    add_model(communities_mod) |> 
+    add_recipe(recipe |> step_rm(starts_with(drop))) |> 
+    fit_resamples(folds) |> 
+    collect_metrics() |> 
+    filter(.metric == "rmse") |> 
+    pull(mean)
+}
+
+#Grab the required Variables for the Analysis
+
+#Variables for Backward Elimination
+vars <- c(Best_remaining)
+dropped <- character(0)
+best <- cv_rmse(dropped)
+history <- tibble()
+
+#Repeat Function
+repeat{
+  remaining <- setdiff(vars,dropped)
+  if (length(remaining) == 1) break
+  score <- map_dbl(remaining, ~cv_rmse(c(dropped,.x)))
+  history <- bind_rows(history,
+                       tibble(round = length(dropped)+1, drop = remaining, cv_rmse = score))
+  if( min(score) >= best) break
+  dropped <- c(dropped, remaining[which.min(score)])
+  best <- min(score)
+}
+
+#Final fit
+Fit <- workflow() |> 
+  add_model(communities_mod) |> 
+  add_recipe(recipe |> step_rm(starts_with(dropped))) |> 
+  fit(training_data)
+
+RMSE_RSQ <- Fit |> 
+  fit_resamples(folds) |> 
+  collect_metrics(summarize = FALSE) |> 
+  select(id,.estimate,.metric) |> 
+  group_by(.metric) |> 
+  summarise( mean = mean(.estimate))
+
+Equation_best <- tidy(Fit) |> 
+  select(term,estimate) |> 
+  rename(
+    Variable = term,
+    Coefficient = estimate
+  )
+
+#Test the model
+Predict <- predict(Fit, testing_data) |> 
+  bind_cols(testing_data |> select(ViolentCrimesPerPop.numeric)) |> 
+  mutate(
+    resid = ViolentCrimesPerPop.numeric - .pred
+  )
+
+RSqrd_Test <- rsq(Predict, truth = ViolentCrimesPerPop.numeric, .pred)
+
+#Store some data for later comparison
+StatTable_Best <- tibble(Model = c("Model Best"),
+                   CV_RSqrd_Train = round(RMSE_RSQ |> filter(.metric == "rsq") |> pull(mean), digits = 3),
+                   RSqrd_Test = round(RSqrd_Test$.estimate, digits = 3),
+                   AdjRSqrd_Train = round(c(glance(Fit)$adj.r.squared), digits = 3),
+                   CV_RMSE = best,
+                   NumOfPred = c(length(remaining)))
+
+```
+
+.pull-left[
+
+```{r Equation_Table_All6, echo = FALSE}
+
+kable(Equation_best, format = "html")
+
+```
+]
+
+
+.right-column[
+#### Using Backwards Elimination
+
+#### Equation of the Model
+$$\widehat{ViolentCrimesPerPop} = \beta_0 + \sum_{i=1}^{n}\beta_i Variable_i$$
+
+####Look at residuals vs predicted value
+
+```{r PlotsBest,out.width="350%",echo=FALSE}
+Predict |> 
+ggplot(
+  aes(x = .pred,
+      y = resid,
+      colour = ViolentCrimesPerPop.numeric)
+)+
+  geom_point(alpha = 0.7)+
+  scale_colour_gradient(
+    low = "steelblue",
+    high = "coral"
+  ) +
+  theme_bw()+
+  labs(
+    x = "Predict Value",
+    y = "Residual Value",
+    colour = "Crime"
+  )
+
+```
+]
 ---
 
 ## Conclusion

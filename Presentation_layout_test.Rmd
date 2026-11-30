@@ -1,0 +1,379 @@
+
+---
+title: "Communities and Violent Crimes"
+subtitle: "Exploring relationships between Violent Crimes and Other Variables"
+author: "IBS <br> William, Fotini, Ankita"
+institute: "University of Edinburgh"
+date: "`r Sys.Date()`"
+output:
+  xaringan::moon_reader:
+    css: styles.css
+    lib_dir: libs
+    nature:
+      ratio: "16:9"
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: false
+      
+---
+
+```{r install-package, include = FALSE, eval = FALSE}
+# Copy and paste the following code into your console to download and install
+# the `xaringan` package that contains all of the code which allows you 
+# to create presentation slides in Rmarkdown
+install.packages('xaringan')
+```
+
+```{r panel-set, echo=FALSE}
+xaringanExtra::use_panelset()
+```
+
+```{r load-packages, include = FALSE}
+# Add any additional packages you need to this chunk
+library(tidyverse)
+library(tidymodels)
+library(readr)
+library(rmarkdown)
+library(palmerpenguins)
+library(knitr)
+library(xaringanthemer)
+library(kableExtra)
+```
+
+```{r setup, include=FALSE}
+# For better figure resolution
+knitr::opts_chunk$set(fig.retina = 3, dpi = 300, fig.width = 6, fig.asp = 0.618, out.width = "80%")
+```
+
+```{r load-data, include=FALSE}
+# Load your data here
+
+#Loading Data and cleaning
+communities_clean <- read.csv("data/communities_heading.data") |> 
+  mutate(across(everything() & !c(communityname.string), ~as.numeric(.)),
+         LemasGangUnitDeploy.numeric = case_when(
+           LemasGangUnitDeploy.numeric == 1 ~ "Yes",
+           LemasGangUnitDeploy.numeric == 0 ~ "No",
+           LemasGangUnitDeploy.numeric == 0.5 ~ "PrtTime"
+         ))
+
+```
+
+```{r Data-split, include = FALSE }
+#Split the data into a training and testing subset
+set.seed(1234)
+communities_split <- initial_split(communities_clean, prop = 0.75)
+train <- training(communities_split)
+test <- testing(communities_split)
+
+folds <- vfold_cv(train, v = 10)
+
+#Define the Models
+#We are going to use a regular linear model for predicting the ViolentCrimePerPop.numeric
+communities_mod <- linear_reg() |> 
+  set_engine("lm")
+
+#We are going to use a GLM probability model for predicting the "risk"
+communities_nnet_mod <- multinom_reg() |> 
+  set_engine("nnet")
+
+Best_remaining <- character(0)
+```
+
+class: center, middle
+
+## Is there a relationship between violent crimes and other groups of variables?
+
+---
+class: center
+
+##Grouped Explanatory Variables
+
+<div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;">
+
+<div>
+<h3>Wealth</h3>
+These variables tell you how MUCH money there is:
+<br><br>
+medIncome<br>
+perCapInc<br>
+PctPopUnderPov<br>
+</div>
+
+<div>
+<h3>Income</h3>
+These variables tell you HOW money is made:
+<br><br>
+pctWWage<br>
+pctWFarmSelf<br>
+pctWInvInc<br>
+pctWSocSec<br>
+pctWPubAsst<br>
+pctWRetire<br>
+</div>
+
+<div>
+<h3>Occupation</h3>
+These variables tell you the type occupation:
+<br><br>
+PctUnemployed<br>
+PctEmploy<br>
+PctEmplManu<br>
+PctEmplProfServ<br>
+</div>
+
+<div>
+<h3>Education</h3>
+These variables tell you the level of Education:
+<br><br>
+PctLess9thGrade<br>
+PctNotHSGrad<br>
+PctBSorMore<br>
+</div>
+
+<div>
+<h3>Police Data</h3>
+These variables tell you about police information:
+<br><br>
+LemasSwFTFieldPerPop<br>
+LemasPctPolicOnPatr<br>
+LemasPctOfficDrugUn<br>
+PolicBudgPerPop<br>
+LemasSwFTPerPop<br>
+</div>
+
+</div>
+
+
+####Response Variable : ViolentCrimesPerPop
+
+---
+class: middle
+
+##Normalised Values
+
+.left-column[
+$$\Large X_{normalised}=\frac{X_{value}-X_{min}}{X_{max}-X_{min}}$$
+This transformation positions all values between the value of 0 and 1, with the smallest values at 0, and the largest at 1.
+
+
+This transformation also preserves the distribution, relative mean, median and other statistical values.
+]
+
+.pull-right[
+
+```{r ExampleNorm,out.height=400,out.width=600, echo=FALSE}
+Example_Norm_Val <- tibble( Value = c(83,24,47,56,96,18,87,100,164,28,196,123,12,16,123,67,44,57,68,48,32,91,38,29,29,17,67,91,125,127,113,153,78,86,89,59,99,49,78,58,69,79,40,98,97,69,58,39,97,172,112,123,53,143,110,109,102,119,67,68,69,72,75,75,76,79,74))
+
+Example_Norm_Val <- Example_Norm_Val |> 
+  mutate(
+    Norm_Val. = round((Value - min(Value))/(max(Value)-min(Value)), digits = 3)
+  ) |> 
+  pivot_longer(
+    cols = everything(),
+    names_to = "Type",
+    values_to = "Value"
+  )
+
+Example_Norm_Val |> 
+  group_by(Type) |> 
+    ggplot(
+      aes(x=Value, fill=Type)
+    )+
+  geom_histogram(bins=10, show.legend = FALSE)+
+  theme_bw()+
+  scale_color_manual( values = c("coral","steelblue"))+
+  facet_wrap(~ Type,
+             ncol = 1,
+             scale = "free")
+```
+
+]
+---
+
+class: inverse, middle, center
+# Analysing Wealth and Violent Crimes
+
+---
+class: center
+## Summary Statistics of Wealth Variables
+
+```{r Variables-TblesW , include = FALSE}
+#Variables
+Variables <- c("medIncome.numeric","perCapInc.numeric","PctPopUnderPov.numeric","ViolentCrimesPerPop.numeric")
+
+#Smaller Data set for this Analysis
+communities_select <- communities_clean |> 
+  select(Variables)
+
+```
+
+```{r W-SummaryStat, include=FALSE}
+
+SummaryStats <- communities_select |> 
+  pivot_longer(
+    cols = everything(),
+    names_to = "Variable",
+    values_to = "Value"
+  )|> 
+  group_by(Variable) |> 
+  mutate(
+    Mean = round(mean(Value), digits = 3),
+    Median = median(Value),
+    Strd.Dev = round(sd(Value), digits = 3)
+  )|> 
+  select(-Value) |> 
+  unique()
+
+Cor <- communities_select |> 
+  summarise(across(everything(), ~ round(cor(.,ViolentCrimesPerPop.numeric), digits = 3))) |> 
+  pivot_longer(
+    cols = everything(),
+    names_to = "Variable",
+    values_to = "Cor.Crimes"
+  )
+
+SummaryStats <- full_join(SummaryStats, Cor) |> 
+  arrange(desc(Cor))
+```
+
+.panelset[
+
+.panel[.panel-name[Statisics Table]
+
+```{r PasteWStat, echo = FALSE}
+kable(SummaryStats, format = "html") |> 
+  kable_styling(latex_options = "scale_down")
+```
+
+]
+
+.panel[.panel-name[Correlation Ranking]
+
+```{r Analyse wealth, out.height=450,echo=FALSE}
+#Correlation Heat Map plot
+communities_select |> 
+  summarise(mutate(
+    across(!c(ViolentCrimesPerPop.numeric), ~ cor(ViolentCrimesPerPop.numeric,.))
+  )) |> 
+  pivot_longer(
+    cols = everything(),
+    names_to = "Variable",
+    values_to = "Value"
+  ) |> 
+ggplot(aes(x="ViolentCrime",y=reorder(Variable,Value), fill = Value))+
+  geom_tile(color = "white", linewidth = 1) +
+  geom_text(aes(label = round(Value, 2)), size = 4) +
+  scale_fill_gradient2(
+    low = "steelblue",
+    mid = "white",
+    high = "coral",
+    midpoint = 0,
+    limits = c(-1, 1)
+  ) +
+  theme_minimal() +
+  labs(
+    title = "Wealth & Crime Correlation",
+    x = "",
+    y = "",
+    fill = "Correlation (r)"
+  )
+
+```
+
+]]
+---
+## Modeling Crimes & All Wealth Variables
+
+```{r Model W, include=FALSE}
+#Select the necessary columns from the training and test data
+training_data <- train |>
+  select(Variables)
+testing_data <- test |>
+    select(Variables)
+
+folds <- vfold_cv(training_data, v = 10)
+
+#Make the recipe for the Models
+recipe <- recipe(ViolentCrimesPerPop.numeric ~ ., data = training_data) |> 
+  step_naomit() |> 
+  step_dummy(all_nominal(), -all_outcomes()) |> 
+  step_zv(all_predictors())
+
+#Finalise the Workflow
+communities_wflow <- workflow() |> 
+  add_model(communities_mod) |> 
+  add_recipe(recipe)
+
+#Train the Model with the Variables
+Fit <- communities_wflow |> 
+  fit(training_data)
+
+RMSE_RSQ <- communities_wflow |> 
+  fit_resamples(folds) |> 
+  collect_metrics(summarize = FALSE) |> 
+  select(id,.estimate,.metric) |> 
+  pivot_wider(
+    names_from = .metric,
+    values_from = .estimate
+  )
+
+Equation_all <- tidy(Fit) |> 
+  select(term,estimate) |> 
+  rename(
+    Variable = term,
+    Coefficient = estimate
+  )
+
+#Test the model
+Predict <- predict(Fit, testing_data) |> 
+  bind_cols(testing_data |> select(ViolentCrimesPerPop.numeric)) |> 
+  mutate(
+    resid = ViolentCrimesPerPop.numeric - .pred
+  )
+
+RSqrd_Test <- rsq(Predict, truth = ViolentCrimesPerPop.numeric, .pred)
+
+#Store some data for later comparison
+StatTable_All <- tibble(Model = c("Model All Wealth"),
+                   CV_RSqrd_Train = round(mean(RMSE_RSQ$rsq), digits = 3),
+                   RSqrd_Test = round(RSqrd_Test$.estimate, digits = 3),
+                   AdjRSqrd_Train = round(c(glance(Fit)$adj.r.squared), digits = 3),
+                   CV_RMSE = mean(RMSE_RSQ$rmse),
+                   NumOfPred = c(nrow(summary(recipe))-1))
+```
+
+.left-column[
+$$\widehat{ViolentCrimesPerPop} = \beta_0 + \sum_{i=1}^{n}\beta_i Variable_i$$
+```{r Equation_Table_All, echo = FALSE}
+
+kable(Equation_all, format = "html")
+
+```
+]
+
+
+.pull-right[
+
+```{r PlotsW,out.width="500%",echo=FALSE}
+Predict |> 
+ggplot(
+  aes(x = .pred,
+      y = resid,
+      colour = ViolentCrimesPerPop.numeric)
+)+
+  geom_point(alpha = 0.7)+
+  scale_colour_gradient(
+    low = "steelblue",
+    high = "coral"
+  ) +
+  theme_bw()+
+  labs(
+    x = "Predict Value",
+    y = "Residual Value",
+    colour = "Crime",
+    title = "Residual Value Against Predicted Value"
+  )
+```
+
+]
