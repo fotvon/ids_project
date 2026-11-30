@@ -84,12 +84,11 @@ Education Variables:
 Police Variables:
   1. LemasSwFTFieldPerPop - numeric [0,1]     -sworn full time police officers in field operations
   2. LemasPctPolicOnPatr  - numeric [0,1]     -percent of sworn full time police officers on patrol
-  3. LemasGangUnitDeploy  - ordinal {0,0.5,1} -gang unit deployed (0 means NO, 1 means YES, 0.5 means Part Time)
   4. LemasPctOfficDrugUn  - numeric [0,1]     -percent of officers assigned to drug units
   5. PolicBudgPerPop      - numeric [0,1]     -police operating budget per population
-  6.LemasSwFTPerPop       - numeric [0,1]     -sworn full time police officers per 100K population
+  6. LemasSwFTPerPop       - numeric [0,1]     -sworn full time police officers per 100K population
 
-In total, we will be examining 23 different variables from this data set.
+In total, we will be examining 23 different variables from this data set. 22 of which are explanatory, and 1 is the response variable.
 
 ## Findings
 
