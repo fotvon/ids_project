@@ -9,17 +9,11 @@
 <meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
 
 
-<<<<<<< HEAD
-<meta name="author" content="by IBS: William MacKenzie, Fotini, Ankita" />
+<meta name="author" content="by IBS: William MacKenzie, Fotini Vonatsou, Ankita Sahoo" />
 
-<meta name="date" content="2026-11-27" />
-=======
-<meta name="author" content="by IBS: William MacKenzie, Fotini Vonatsou, Ankita" />
+<meta name="date" content="2026-12-01" />
 
-<meta name="date" content="2026-11-30" />
->>>>>>> fba6e6fcd85d1e21970b5d9a9f3aeefed3f3d606
-
-<title>Project title</title>
+<title>Violent Crimes Across US Communities</title>
 
 <script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
 // be compatible with the behavior of Pandoc < 2.8).
@@ -356,29 +350,19 @@ display: none;
 
 
 
-<h1 class="title toc-ignore">Project title</h1>
-<<<<<<< HEAD
-<h4 class="author">by IBS: William MacKenzie, Fotini, Ankita</h4>
-<h4 class="date">2026-11-27</h4>
-=======
-<h4 class="author">by IBS: William MacKenzie, Fotini Vonatsou,
-Ankita</h4>
-<h4 class="date">2026-11-30</h4>
->>>>>>> fba6e6fcd85d1e21970b5d9a9f3aeefed3f3d606
+<h1 class="title toc-ignore">Violent Crimes Across US Communities</h1>
+<h4 class="author">by IBS: William MacKenzie, Fotini Vonatsou, Ankita
+Sahoo</h4>
+<h4 class="date">2026-12-01</h4>
 
 </div>
 
 
 <div id="research-question" class="section level2">
 <h2>Research Question</h2>
-<<<<<<< HEAD
-<p>Is there a relationship between violent crimes and wealth, income,
-education, occupation, police operations?</p>
-=======
 <p>What community statistics, in categories such as wealth, income,
 education, occupation and police operations, have the greatest effect on
 the amount of violent crimes in the community?</p>
->>>>>>> fba6e6fcd85d1e21970b5d9a9f3aeefed3f3d606
 </div>
 <div id="data" class="section level2">
 <h2>Data</h2>
@@ -408,8 +392,31 @@ midwestern USA.”</p>
 <p>All values in this data have been normalised between 0 and 1. This
 has maintained the distribution and skew of the data, but relationships
 between data has been lost.</p>
-<p>Key Variables: Goal Variable: 1. ViolentCrimesPerPop - numeric [0,1]
--total number of violent crimes per 100K popuation</p>
+<pre class="r"><code>#Read the data and read it with the correct delimiter
+communities_df &lt;- read.csv(&quot;data/communities.data&quot;)
+
+#The raw file has no header row, so use the version with the variable names added
+communities_heading_df &lt;- read.csv(&quot;data/communities_heading.data&quot;)
+
+#Cleaning up the data frame, converting &quot;?&quot; to NA
+communities_clean_df &lt;- communities_heading_df %&gt;%
+  mutate(
+    across(where(is.character), ~na_if(., &quot;?&quot;)),
+    across(where(is.character) &amp; !c(communityname.string), ~as.numeric(.x))
+  )
+#Remove variables with more than 50% missing observations
+communities_clean_df &lt;- communities_clean_df[, colMeans(is.na(communities_clean_df)) &lt;= 0.5]</code></pre>
+<p><strong>Missing values.</strong> Missing entries were stored as
+<code>?</code>, so the importer reads those columns as text. Converting
+<code>?</code> to <code>NA</code> allowed all columns to be numeric.
+Removing the variables with over 50% missing data (the
+<code>county</code> and <code>community</code> codes plus the police
+variables, which were only collected for larger departments) leaves
+columns. Because the police variables are central to our research
+question, we retained them in a separate dataset of the communities with
+police data.</p>
+<p><strong>Key Variables:</strong> Goal Variable: 1. ViolentCrimesPerPop
+- numeric [0,1] -total number of violent crimes per 100K popuation</p>
 <p>Wealth Variables: 1.medIncome - numeric [0,1] -median household
 income 2.perCapInc - numeric [0,1] -per capita income 3.PctPopUnderPov -
 numeric [0,1] -percentage of people under the poverty level</p>
@@ -446,6 +453,121 @@ set.</p>
 </div>
 <div id="findings" class="section level2">
 <h2>Findings</h2>
+<pre class="r"><code>#summary statistics for the response and selected predictors
+communities_clean_df |&gt; 
+  select(ViolentCrimesPerPop.numeric, population.numeric, medIncome.numeric, PctPopUnderPov.numeric,
+         PctUnemployed.numeric, PctNotHSGrad.numeric, PctKids2Par.numeric) |&gt; 
+  pivot_longer(
+    cols = everything(),
+    names_to = &quot;Variable&quot;,
+    values_to = &quot;Value&quot;
+  ) |&gt; 
+  group_by(Variable) |&gt; 
+  summarise(
+    Mean = mean(Value), SD = sd(Value), Min = min(Value),
+    Median = median(Value), Max = max(Value)
+  ) |&gt; 
+  mutate(across(where(is.numeric))) |&gt; 
+  kable(caption = &quot;Table 1: Summary statistics for the response and selected predictors (normalised 0-1).&quot;)</code></pre>
+<table>
+<caption>Table 1: Summary statistics for the response and selected
+predictors (normalised 0-1).</caption>
+<thead>
+<tr class="header">
+<th align="left">Variable</th>
+<th align="right">Mean</th>
+<th align="right">SD</th>
+<th align="right">Min</th>
+<th align="right">Median</th>
+<th align="right">Max</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">PctKids2Par.numeric</td>
+<td align="right">0.6206570</td>
+<td align="right">0.2063535</td>
+<td align="right">0</td>
+<td align="right">0.64</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">PctNotHSGrad.numeric</td>
+<td align="right">0.3833300</td>
+<td align="right">0.2025080</td>
+<td align="right">0</td>
+<td align="right">0.36</td>
+<td align="right">1</td>
+</tr>
+<tr class="odd">
+<td align="left">PctPopUnderPov.numeric</td>
+<td align="right">0.3030241</td>
+<td align="right">0.2284741</td>
+<td align="right">0</td>
+<td align="right">0.25</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">PctUnemployed.numeric</td>
+<td align="right">0.3635306</td>
+<td align="right">0.2021713</td>
+<td align="right">0</td>
+<td align="right">0.32</td>
+<td align="right">1</td>
+</tr>
+<tr class="odd">
+<td align="left">ViolentCrimesPerPop.numeric</td>
+<td align="right">0.2379789</td>
+<td align="right">0.2329849</td>
+<td align="right">0</td>
+<td align="right">0.15</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">medIncome.numeric</td>
+<td align="right">0.3611234</td>
+<td align="right">0.2093625</td>
+<td align="right">0</td>
+<td align="right">0.32</td>
+<td align="right">1</td>
+</tr>
+<tr class="odd">
+<td align="left">population.numeric</td>
+<td align="right">0.0575928</td>
+<td align="right">0.1269058</td>
+<td align="right">0</td>
+<td align="right">0.02</td>
+<td align="right">1</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Distribution.</strong> Violent crime is strongly
+right-skewed: the median community scores against a mean of `r , with a
+long tail of high-crime communities.</p>
+<pre class="r"><code>communities_clean_df |&gt; 
+  ggplot(
+    aes(x = ViolentCrimesPerPop.numeric)
+  )+
+  geom_histogram(bins = 7)</code></pre>
+<div class="figure">
+<img role="img" aria-label="Figure 1: Distribution of violent crime per population (seven bins)." src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABUAAAAPACAMAAADDuCPrAAABPlBMVEUAAAAAADoAAGYAOjoAOmYAOpAAZpAAZrYzMzM6AAA6OgA6Ojo6OmY6OpA6ZmY6ZpA6ZrY6kJA6kLY6kNtNTU1NTW5NTY5Nbm5Nbo5NbqtNjshZWVlmAABmOgBmOjpmZjpmZmZmZpBmkJBmkLZmkNtmtttmtv9uTU1ubk1ubo5ujqtujshuq+SOTU2Obk2Obm6Oq6uOyOSOyP+QOgCQZjqQZmaQkGaQkLaQtraQttuQ2/+rbk2rjm6ryOSr5P+2ZgC2Zjq2Zma2kDq2kGa2kJC2tra2ttu229u22/+2///Ijk3Ijm7Iq27I5P/I///bkDrbkGbbtmbbtpDbtrbb27bb29vb2//b///kq27kyI7kyKvk5Mjk///r6+v/tmb/yI7/25D/27b/29v/5Kv/5Mj//7b//8j//9v//+T///8m2KaPAAAACXBIWXMAAB2HAAAdhwGP5fFlAAAgAElEQVR4nO3dfaOcZ3Hf8RWG2sIEaLx2LRdiF4LVOFaTYGgKchGFthhRWYGArbauZCMh6bz/N9CzT+fs7r1H970zv0szs9f380esPd6jnWuY+XmfMzsDAJjMogsAgKoIUAAwIkABwIgABQAjAhQAjAhQADAiQAHAiAAFACMCFACMCFAAMCJAAcCIAAUAIwIUAIxeUoD+vxSy1GFVvfzq9UcX4EL3NQjQuqqXX73+6AJc6L4GAVpX9fKr1x9dgAvd1yBA66pefvX6owtwofsaBGhd1cuvXn90AS50X4MArat6+dXrjy7Ahe5rEKB1VS+/ev3RBbjQfQ0CtK7q5VevP7oAF7qvQYDWVb386vVHF+BC9zUI0Lqql1+9/ugCXOi+BgFaV/Xyq9cfXYAL3dcgQOuqXn71+qMLcKH7GgRoXdXLr15/dAEudF+DAK2revnV648uwIXuaxCgdVUvv3r90QW40H0NArSu6uVXrz+6ABe6r0GA1lW9/Or1RxfgQvc1CNC6qpdfvf7oAlzovgYBWlf18qvXH12AC93XIEDrql5+9fqjC3Ch+xoEaF3Vy69ef3QBLnRfgwCtq3r51euPLsCF7msQoHVVL796/dEFuNB9DQK0rurlV68/ugAXuq9BgNZVvfzq9UcX4EL3NQjQuqqXX73+6AJc6L4GAVpX9fKr1x9dgAvd1yBA66pefvX6owtwofsaBGhd1cuvXn90AS50X4MArat6+dXrjy7Ahe5rEKB1VS+/ev3RBbjQfQ0CtK7q5VevP7oAF7qvQYDWVb386vVHF+BC9zUI0Lqql1+9/ugCXOi+BgFaV/Xyq9cfXYAL3dcgQOuqXn71+qMLcKH7GgRoXdXLr15/dAEudF+DAK2revnV648uwIXuaxCgdVUvv3r90QW40H0NAlTo3+cmPq1XljGwql0+3dcgQIWiE3KE+LReWcbAqnb5dF+DABWKTsgR4tN6ZRkDq9rl030NAlQoOiFHiE/rlWUMrGqXT/c1CFCh6IQcIT6tV5YxsKpdPt3XIECFohNyhPi0XlnGwKp2+XRfgwAVik7IEeLTemUZA6va5dN9DQJUKDohR4hP65VlDKxql0/3NQhQoeiEHCE+rVeWMbCqXT7d1yBAhaITcoT4tF5ZxsCqdvl0X4MAFYpOyBHi03plGQOr2uXTfQ0CVCg6IUeIT+uVZQysapdP9zUIUKHohBwhPq1XljGwql0+3dcgQIWiE3KE+LReWcbAqnb5dF+DABWKTsgR4tN6ZRkDq9rl030NAlQoOiFHiE/rlWUMrGqXT/c1CFCh6IQcIT6tV5YxsKpdPt3XIECFohNyhPi0XlnGwKp2+XRfgwAVik7IEeLTemUZA6va5dN9DQJUKDohR4hP65VlDKxql0/3NQhQoeiEHCE+rVeWMbCqXT7d1yBAhaITcoT4tF5ZxsCqdvl0X4MAFYpOyBHi03plGQOr2uXTfQ0CVCg6IUeIT+uVZQysapdP9zUIUKHohBwhPq1XljGwql0+3dcgQIWiE3KE+LReWcbAqnb5dF+DABWKTsgR4tN6ZRkDq9rl030NAlQoOiFHiE/rlWUMrGqXT/c1CFCh6IQcIT6tV5YxsKpdPt3XIECFohNyhPi0XlnGwKp2+XRfgwAVik7IEeLTemUZA6va5dN9DQJUKDohR4hP65VlDKxql0/3NQhQoeiEHCE+rVeWMbCqXT7d14gJ0BMVnZAjotsDnDrugXpEJ+QI8Wm9soyBVe3y6b4GASoUnZAjxKf1yjIGVrXLp/saBKhQdEKOEJ/WK8sYWNUun+5rEKBC0Qk5QnxaryxjYFW7fLqvQYAKRSfkCPFpvbKMgVXt8um+BgEqFJ2QI8Sn9coyBla1y6f7GgSoUHRCjhCf1ivLGFjVLp/uaxCgQtEJOUJ8Wq8sY2BVu3y6r0GACkUn5Ajxab2yjIFV7fLpvgYBKhSdkCPEp/XKMgZWtcun+xoEqFB0Qo4Qn9YryxhY1S6f7msQoELRCTlCfFqvLGNgVbt8uq9BgApFJ+QI8Wm9soyBVe3y6b4GASoUnZAjxKf1yjIGVrXLp/saBKhQdEKOEJ/WK8sYWNUun+5rEKBC0Qk5QnxaryxjYFW7fLqvQYAKRSfkCPFpvbKMgVXt8um+BgEqFJ2QI8Sn9coyBla1y6f7GgSoUHRCjhCf1ivLGFjVLp/uaxCgQtEJOUJ8Wq8sY2BVu3y6r0GACkUn5Ajxab2yjIFV7fLpvgYBKhSdkCPEp/XKMgZWtcun+xoEqFB0Qo4Qn9YryxhY1S6f7msQoELRCTlCfFqvLGNgVbt8uq9BgApFJ+QI8Wm9soyBVe3y6b4GASoUnZAjxKf1yjIGVrXLp/saBKhQdEKOEJ/WK8sYWNUun+5rEKBC0Qk5QnxaryxjYFW7fLqvQYAKRSfkCPFpvbKMgVXt8um+BgEqFJ2QI8Sn9coyBla1y6f7GgSoUHRCjhCf1ivLGFjVLp/uaxCgQtEJOUJ8Wq8sY2BVu3y6r0GACkUn5Ajxab2yjIFV7fLpvgYBKhSdkCPEp/XKMgZWtcun+xoEqFB0Qo4Qn9YryxhY1S6f7msQoELRCTlCfFqvLGNgVbt8uq9BgApFJ+QI8Wm9soyBVe3y6b4GASoUnZAjxKf1yjIGVrXLp/saBKhQdEKOEJ/WK8sYWNUun+5rEKBC0Qk5QnxaryxjYFW7fLqvQYAKRSfkCPFpvbKMgVXt8um+BgEqFJ2QI8Sn9coyBla1y6f7GgSoUHRCjhCf1ivLGFjVLp/uaxCgQtEJOUJ8Wq8sY2BVu3y6r0GACkUn5Ajxab2yjIFV7fLpvgYBKhSdkCPEp/XKMgZWtcun+xoEqFB0Qo4Qn9YryxhY1S6f7msQoELRCTlCfFqvLGNgVbt8uq9BgApFJ+QI8Wm9soyBVe3y6b4GASoUnZAjxKf1yjIGVrXLp/saBKhQdEKOEJ/WK8sYWNUun+5rEKBC0Qk5QnxaryxjYFW7fLqvQYAKRSfkCPFpvbKMgVXt8um+BgEqFJ2QI8Sn9coyBla1y6f7GgSoUHRCjhCf1ivLGFjVLp/uaxCgQtEJOUJ8Wq8sY2BVu3y6r0GACkUn5Ajxab2yjIFV7fLpvgYBKhSdkCPEp/XKMgZWtcun+xoEqFB0Qo4Qn9YryxhY1S6f7msQoELRCTlCfFqvLGNgVbt8uq9BgApFJ+QI8Wm9soyBVe3y6b4GASoUnZAjxKf1yjIGVrXLp/saBKhQdEKOEJ/WK8sYWNUun+5rEKBC0Qk5QnxaryxjYFW7fLqvQYAKRSfkCPFpvbKMgVXt8um+BgEqFJ2QI8Sn9coyBla1y6f7GgSoUHRCjhCf1ivLGFjVLp/uaxCgQtEJOUJ8Wq8sY2BVu3y6r0GACkUn5Ajxab2yjIFV7fLpvgYBKhSdkCPEp/XKMgZWtcun+xoEqFB0Qo4Qn9YryxhY1S6f7msQoELRCTlCfFqvLGNgVbt8uq9BgApFJ+QI8Wm9soyBVe3y6b4GASoUnZAjxKf1yjIGVrXLp/saBKhQdEKOEJ/WK8sYWNUun+5rEKBC0Qk5QnxaryxjYFW7fLqvQYAKRSfkCPFpvbKMgVXt8um+BgEqFJ2QI8Sn9coyBla1y6f7GgSoUHRCjhCf1ivLGFjVLp/uaxCgQtEJOUJ8Wq8sY2BVu3y6r0GACkUn5Ajxab2yjIFV7fLpvgYBKhSdkCPEp/XKMgZWtcun+xoEqFB0Qo4Qn9YryxhY1S6f7msQoELRCTlCfFqvLGNgVbt8uq9BgApFJ+QI8Wm9soyBVe3y6b4GASoUnZAjxKf1yjIGVrXLp/saBKhQdEKOEJ/WK8sYWNUun+5rEKBC0Qk5QnxaryxjYFW7fLqvQYAKRSfkCPFpvbKMgVXt8um+BgEqFJ2QI8Sn9coyBla1y6f7GgSoUHRCjhCf1ivLGFjVLp/uaxCgQtEJOUJ8Wq8sY2BVu3y6r0GACkUn5Ajxab2yjIFV7fLpvgYBKhSdkCPEp/XKMgZWtcun+xoEqFB0Qo4Qn9YryxhY1S6f7muUCtDoBCpOOjh+rHAkuq9BgPZDOjh+rHAkuq9BgPZDOjh+rHAkuq9BgPZDOjh+rHAkuq+hCNDnv7s5n/+7f1pf+Pj8wgf3DlwgQINJB8ePFY5E9zUEAfrk1nzp7xcXnq4uvPXp4AIBGk06OH6scCS6r+EP0Oe352/fO3v+v+Zv/uL80t35jXtnT27Pb3yxf4EAjSYdHD9WOBLd1/AH6KP1PcwH83fOzh7fXF54emuRpjsXCNBw0sHxY4Uj0X0Nd4Ce3wH98eWlZYou//nh3gUCNJx0cPxY4Uh0X8MdoE9vbT/FeXedpo8W2blzgQANJx0cP1Y4Et3XcAfo45s3vvjf/3E+f/u/ni3ujq4frS9+unNhdeXX1o6+lZXoBCrO2HUAE5kC9OPVq/AfEqC5GbsOYKLjA/TR4g1MX5w9/93iVfitzHzr050Lu79kvLscnUDFSR+6+PEgMhLd11AE6Oolorvzd0bvgRKgkaSD48cKR6L7Gu4AfXzzqswkQJORDo4fKxyJ7msIAnT9+Hz5B16FT0w6OH6scCS6r+EO0Iv7mY8WHzjavOVz/T7QrQsEaDjp4PixwpHovoY7QJfPfa7++SGfREpNOjh+rHAkuq/hD9DHNxfft7R6FX79wfj1x993LhCg4aSD48cKR6L7Gv4APXt0c/k20DeXT3g+2f4Cpid8G1Mm0sHxY4Uj0X0NQYCePVl86+ff3dtcOI/MD744cIEADSYdHD9WOBLd11AE6PGMxUYnUHHSwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfQ0CtB/SwfFjhSPRfY2YADWKTqDiov/nA04d90BPmPS/vH7cB4pE9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E9zUI0H5IB8ePFY5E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" alt="Figure 1: Distribution of violent crime per population (seven bins)." width="672" />
+<p class="caption">
+Figure 1: Distribution of violent crime per population (seven bins).
+</p>
+</div>
+<pre class="r"><code>Risky &lt;- communities_clean_df |&gt; 
+  select(ViolentCrimesPerPop.numeric, communityname.string) |&gt; 
+  mutate(
+    risk = case_when(
+      ViolentCrimesPerPop.numeric &lt;= 1/7 ~ &quot;Very Low Risk&quot;,
+      ViolentCrimesPerPop.numeric &gt;1/7 &amp; ViolentCrimesPerPop.numeric &lt;= 2/7 ~ &quot;Low Risk&quot;,
+      ViolentCrimesPerPop.numeric &gt;2/7 &amp; ViolentCrimesPerPop.numeric &lt;= 3/7 ~ &quot;Slight Risk&quot;,
+      ViolentCrimesPerPop.numeric &gt;3/7 &amp; ViolentCrimesPerPop.numeric &lt;= 4/7 ~ &quot;Somewhat Risk&quot;,
+      ViolentCrimesPerPop.numeric &gt;4/7 &amp; ViolentCrimesPerPop.numeric &lt;= 5/7 ~ &quot;Slightly High Risk&quot;,
+      ViolentCrimesPerPop.numeric &gt;5/7 &amp; ViolentCrimesPerPop.numeric &lt;= 6/7 ~ &quot;High Risk&quot;,
+      ViolentCrimesPerPop.numeric &gt;6/7 ~ &quot;Very High Risk&quot;
+    )
+  )</code></pre>
 <p>The write-up of your project and findings go here.</p>
 <p>Think of this as the text of your presentation with some extra detail
 to cover what there was not time to discuss in the presentation. This

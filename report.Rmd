@@ -1,6 +1,6 @@
 ---
-title: "Project title"
-author: "by IBS: William MacKenzie, Fotini Vonatsou, Ankita"
+title: "Violent Crimes Across US Communities"
+author: "by IBS: William MacKenzie, Fotini Vonatsou, Ankita Sahoo"
 date: "`r Sys.Date()`"
 output: html_document
 ---
@@ -12,21 +12,11 @@ knitr::opts_chunk$set(echo = TRUE)
 
 ```{r load-lib, include = FALSE}
 library(tidyverse)
-# Add any other libraries here
-
-
-
-```
-
-
-```{r load-data, include=FALSE}
-# load your data here and any pre-processing/cleaning 
-#  that you need for your report.
-
-
+library(knitr)
 
 
 ```
+
 
 
 ## Research Question
@@ -53,7 +43,29 @@ In this data set, 1994 observations were recorded across 128 variables. These in
 All values in this data have been normalised between 0 and 1. This has maintained the distribution and skew of the data, but relationships between data has been lost.
 
 
-Key Variables:
+```{r import, echo=TRUE}
+#Read the data and read it with the correct delimiter
+communities_df <- read.csv("data/communities.data")
+
+#The raw file has no header row, so use the version with the variable names added
+communities_heading_df <- read.csv("data/communities_heading.data")
+
+#Cleaning up the data frame, converting "?" to NA
+communities_clean_df <- communities_heading_df %>%
+  mutate(
+    across(where(is.character), ~na_if(., "?")),
+    across(where(is.character) & !c(communityname.string), ~as.numeric(.x))
+  )
+#Remove variables with more than 50% missing observations
+communities_clean_df <- communities_clean_df[, colMeans(is.na(communities_clean_df)) <= 0.5]
+
+```
+
+**Missing values.** 
+Missing entries were stored as `?`, so the importer reads those columns as text. Converting `?` to `NA` allowed all columns to be numeric. Removing the  variables with over 50% missing data (the `county` and `community` codes plus the police variables, which were only collected for larger departments) leaves  columns. Because the police variables are central to our research question, we retained them in a separate dataset  of the  communities with police data.
+
+
+**Key Variables:**
 Goal Variable:
   1. ViolentCrimesPerPop  - numeric [0,1]     -total number of violent crimes per 100K popuation
 
@@ -92,6 +104,53 @@ Police Variables:
 In total, we will be examining 23 different variables from this data set.
 
 ## Findings
+```{r summary-stats}
+#summary statistics for the response and selected predictors
+communities_clean_df |> 
+  select(ViolentCrimesPerPop.numeric, population.numeric, medIncome.numeric, PctPopUnderPov.numeric,
+         PctUnemployed.numeric, PctNotHSGrad.numeric, PctKids2Par.numeric) |> 
+  pivot_longer(
+    cols = everything(),
+    names_to = "Variable",
+    values_to = "Value"
+  ) |> 
+  group_by(Variable) |> 
+  summarise(
+    Mean = mean(Value), SD = sd(Value), Min = min(Value),
+    Median = median(Value), Max = max(Value)
+  ) |> 
+  mutate(across(where(is.numeric))) |> 
+  kable(caption = "Table 1: Summary statistics for the response and selected predictors (normalised 0-1).")
+```
+ 
+**Distribution.** 
+Violent crime is strongly right-skewed: the median community scores  against a mean of `r , with a long tail of high-crime communities.
+
+```{r hist, fig.cap="Figure 1: Distribution of violent crime per population (seven bins)."}
+communities_clean_df |> 
+  ggplot(
+    aes(x = ViolentCrimesPerPop.numeric)
+  )+
+  geom_histogram(bins = 7)
+```
+
+```{r risk-bands}
+Risky <- communities_clean_df |> 
+  select(ViolentCrimesPerPop.numeric, communityname.string) |> 
+  mutate(
+    risk = case_when(
+      ViolentCrimesPerPop.numeric <= 1/7 ~ "Very Low Risk",
+      ViolentCrimesPerPop.numeric >1/7 & ViolentCrimesPerPop.numeric <= 2/7 ~ "Low Risk",
+      ViolentCrimesPerPop.numeric >2/7 & ViolentCrimesPerPop.numeric <= 3/7 ~ "Slight Risk",
+      ViolentCrimesPerPop.numeric >3/7 & ViolentCrimesPerPop.numeric <= 4/7 ~ "Somewhat Risk",
+      ViolentCrimesPerPop.numeric >4/7 & ViolentCrimesPerPop.numeric <= 5/7 ~ "Slightly High Risk",
+      ViolentCrimesPerPop.numeric >5/7 & ViolentCrimesPerPop.numeric <= 6/7 ~ "High Risk",
+      ViolentCrimesPerPop.numeric >6/7 ~ "Very High Risk"
+    )
+  )
+```
+
+
 
 The write-up of your project and findings go here. 
 
