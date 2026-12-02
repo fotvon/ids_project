@@ -1734,11 +1734,39 @@ row_spec(row = row_idx, bold = TRUE, background = "#71be6e")
 
 ]
 ]
+
 ---
 
 ## Conclusion
 
-blah
+.pull-left[
+###Best Model by Performance
+####*Model Income Best/ Model Income ALL
+
+```{r,echo=FALSE}
+paste <- paste0("*Explains roughly ",ConclusionTable |> filter(Model == "Model Best") |> pull(RSqrd_Test)*100, "% of the variation in the test data.", collapse = "")
+
+asis_output()
+
+paste <- paste0("The model also has the lowest CV_RMSE : ",ConclusionTable |> filter(Model == "Model Best") |> round(pull(CV_RMSE), digits = 3))
+
+```
+
+
+
+### Best Model When Applying Ocram's Razor
+####*Model Income Best/ Model Income ALL
+]
+
+.pull-right[
+```{r, echo=FALSE}
+ConclusionTable <- StatTable_ALL |> 
+  select(Model,RSqrd_Test,CV_RMSE,NumOfPred)
+
+kable(ConclusionTable, format = "html")
+```
+]
+
 
 ---
 
