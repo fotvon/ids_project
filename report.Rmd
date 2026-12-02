@@ -32,7 +32,7 @@ This data set was donated in 2009, but the data itself combines information from
 In this data set, 1994 observations were recorded across 128 variables. These included variables related to demographics, socio-economics, education, police informatics, violent crimes and others (Michael Redmond,2009). The data does include missing values (Michael Redmond,2009), some of these variables recorded 84% NA values in their observations.
 
 
-The response variable is `ViolentCrimesPerPop`, the number of violent crimes (murder, rape, robbery and assault) per 100,000 residents. We examine five groups of explanatory variables: wealth, income, occupation and employment and education
+The response variable is `ViolentCrimesPerPop`, the number of violent crimes (murder, rape, robbery and assault) per 100,000 residents. We examine five groups of explanatory variables: wealth, income, occupation and employment, education and police charcertistics.
 
 
 All values in this data have been normalised between 0 and 1. This has maintained the distribution and skew of the data, but relationships between data has been lost.
@@ -69,6 +69,14 @@ communities_clean_df <- communities_clean_df[, colMeans(is.na(communities_clean_
 #variables removed by the 50% filter
 removed_vars <- names(communities_na_df)[colMeans(is.na(communities_na_df)) > 0.5]
 
+#Police variavbles kept seperately for later
+police_vars <- communities_na_df |> 
+  select(starts_with("Lemas"), starts_with("Polic"),
+         OfficAssgnDrugUnits.numeric, NumKindsDrugsSeiz.numeric) |> 
+  names()
+
+police_df <- communities_na_df |> 
+  filter(!is.na(LemasSwornFT.numeric))
 
 #Short variable names for use in the text
 nm <- function(x) sub("\\.numeric$", "", x)
@@ -147,13 +155,6 @@ Education Variables:
 
 
 Police Variables:
-<<<<<<< HEAD
-  1. LemasSwFTFieldPerPop - numeric [0,1]     -sworn full time police officers in field operations
-  2. LemasPctPolicOnPatr  - numeric [0,1]     -percent of sworn full time police officers on patrol
-  4. LemasPctOfficDrugUn  - numeric [0,1]     -percent of officers assigned to drug units
-  5. PolicBudgPerPop      - numeric [0,1]     -police operating budget per population
-  6. LemasSwFTPerPop       - numeric [0,1]     -sworn full time police officers per 100K population
-=======
   
   1. LemasSwFTFieldPerPop - numeric [0,1]    
   -sworn full time police officers in field operations
@@ -172,7 +173,7 @@ Police Variables:
  
   6. LemasSwFTPerPop       - numeric [0,1]     
   -sworn full time police officers per 100K population
->>>>>>> f53277d3e8f9f7600373e75cb5841f8c7db31e5f
+
 
 In total, we will be examining 23 different variables from this data set. 22 of which are explanatory, and 1 is the response variable.
 
@@ -198,7 +199,7 @@ communities_clean_df |>
  **Distribution.**
 Violent crime is strongly right-skewed: the median community scores `r round(median(communities_clean_df$ViolentCrimesPerPop.numeric), 2)` against a mean of `r round(mean(communities_clean_df$ViolentCrimesPerPop.numeric), 2)`, with a long tail of high-crime communities.
 
-```{r hist, fig.cap="Figure 1: Distribution of violent crime per population (seven bins)."}
+```{r hist, fig.cap="Distribution of violent crime per population (seven bins)."}
 communities_clean_df |> 
   ggplot(
     aes(x = ViolentCrimesPerPop.numeric)
@@ -237,6 +238,28 @@ kable(risk_tbl, caption = " Communities by equal-width violent crime band (each 
 **Risk bands**
 Splitting the scale into seven equal-width bands makes the skew concrete: `r sum(risk_tbl$Communities[1:2])` communities (`r sum(risk_tbl$Percent[1:2])`%) fall in the two lowest bands but only `r sum(risk_tbl$Communities[6:7])` in the two highest, the bands help to visualize the data better.
 
+**Missing values.** 
+The figure below shows that missingness is concentrated in the police variables (about 84% missing) and the two geographic codes (about 59%); every other variable is essentially complete.
+
+```{r missing, fig.height=4.2, fig.cap="Share of missing values by variable (dashed line = 50% removal threshold)."}
+# proportion missing for every variable that has any NA, before the 50% filter
+communities_na_df |> 
+  summarise(
+    across(everything(), ~ mean(is.na(.x)))
+  ) |> 
+  pivot_longer(
+    cols = everything(),
+    names_to = "variable",
+    values_to = "prop"
+  ) |> 
+  filter(prop > 0) |> 
+  ggplot(aes(x = prop, y = reorder(variable, prop))) +
+  geom_col(fill = "grey50") +
+  geom_vline(xintercept = 0.5, linetype = "dashed", colour = "red") +
+  labs(x = "Proportion missing", y = NULL) +
+  theme_bw(base_size = 8)
+```
+
 ```{r long-format}
 community_long <-   communities_heading_df |> 
   mutate(
@@ -252,6 +275,7 @@ community_long <-   communities_heading_df |>
 
 community_corr_ranked <- community_long %>%
   drop_na(NormalisedValue) %>%
+  filter(!grepl("^race|^PctPolic|Racial", Category)) %>%
   group_by(Category) %>%
   summarise(
     r = cor(NormalisedValue, ViolentCrimesPerPop.numeric),
@@ -266,12 +290,12 @@ community_corr_ranked <- community_long %>%
 
 
 **Correlations.**
-The figure below shows the `r nrow(community_corr_ranked)` variables with a correlation of at least 0.5 in absolute value. Family structure and composition dominate: two-parent household measures are negatively correlated with violent crime, while the share of births outside marriage (`PctIlleg`, r = `r round(cor(communities_clean_df$PctIlleg.numeric, communities_clean_df$ViolentCrimesPerPop.numeric), 2)`) and the poverty rate are positively correlated. Police variables, available for only some communities, are ranked on their available cases.
+The figure below shows the `r nrow(community_corr_ranked)` variables with a correlation of at least 0.5 in absolute value. Family structure and composition: two-parent household measures are negatively correlated with violent crime, while the share of births outside marriage (`PctIlleg`, r = `r round(cor(communities_clean_df$PctIlleg.numeric, communities_clean_df$ViolentCrimesPerPop.numeric), 2)`) and the poverty rate are positively correlated. Police variables, available for only some communities, are ranked on their available cases.
 
-```{r corr-plot, fig.cap="Figure 3: Variables most strongly correlated with violent crime (|r| >= 0.5)."}
+```{r corr-plot, fig.cap= "Variables most strongly correlated with violent crime (|r| >= 0.5)."}
 ggplot(community_corr_ranked, aes(x = r, y = reorder(Category, r), fill = r > 0)) +
   geom_col(show.legend = FALSE) +
-  scale_fill_manual(values = c("steelblue", "coral")) +
+  scale_fill_manual(values = c("cadetblue3", "indianred3")) +
   labs(
     x = "Correlation Coefficient (r)",
     y = "Community Characteristic"
@@ -305,15 +329,18 @@ wealth_ci     <- cor_ci(communities_clean_df, wealth_vars)
 income_ci     <- cor_ci(communities_clean_df, income_vars)
 occupation_ci <- cor_ci(communities_clean_df, occupation_vars)
 education_ci  <- cor_ci(communities_clean_df, education_vars)
+police_ci     <- cor_ci(police_df, police_vars)
 
+police_shown <- c("PolicCars.numeric", "LemasSwornFT.numeric", "PolicOperBudg.numeric",
+                  "OfficAssgnDrugUnits.numeric", "PolicPerPop.numeric", "PolicBudgPerPop.numeric")
 
 bind_rows(
   Wealth = wealth_ci, Income = income_ci, Occupation = occupation_ci,
-  Education = education_ci,
+  Education = education_ci, Police = police_ci |> filter(Variable %in% police_shown),
   .id = "Group"
 ) |> 
   mutate(Variable = nm(Variable), across(c(r, lower, upper), ~ round(.x, 2))) |> 
-  kable(caption = "Table 3: Correlation with violent crime and 95% confidence interval.")
+  kable(caption = " Correlation with violent crime and 95% confidence interval ")
 ```
 ### Wealth
 
@@ -483,6 +510,31 @@ ggplot(communities_clean_df, aes(x=PctNotHSGrad.numeric, y=ViolentCrimesPerPop.n
 ```
 Low education is positively related to crime (not high school graduates, r = `r r_of(education_ci, "PctNotHSGrad.numeric")`) and an education of a BSc degree or more is negatively related (r = `r r_of(education_ci, "PctBSorMore.numeric")`). 
 
+## Police characteristics
+
+
+```{r police, fig.show="hold", out.width="50%", fig.height=4.6, fig.cap="Figure 9: Police characteristics (police subset only). Left: correlation with violent crime. Right: strongest relationship."}
+#ADDED: police variables, using the police subset, in the same style as the earlier plots
+police_ranked <- police_ci |> 
+  arrange(desc(abs(r)))
+
+ggplot(police_ranked, aes(x = r, y = reorder(nm(Variable), r), fill = r > 0)) +
+  geom_col(show.legend = FALSE) +
+  scale_fill_manual(values = c("cadetblue3", "indianred3")) +
+  labs(
+    x = "Correlation Coefficient (r)",
+    y = "Police Characteristic"
+  ) +
+  theme_bw(base_size = 8)
+
+top_police <- police_ranked$Variable[1]
+
+ggplot(police_df, aes(x = .data[[top_police]], y = ViolentCrimesPerPop.numeric)) + 
+    geom_point(alpha = 0.3) + geom_smooth(method = lm,
+              se = TRUE,
+              colour = "steelblue")
+```
+Police data exist for only `r nrow(police_df)` communities, so confidence intervals are noticeably wider. The strongest correlations are measures of department size, vehicles (`r nm(top_police)`, r = `r r_of(police_ci, top_police)`), sworn officers (`LemasSwornFT`, r = `r r_of(police_ci, "LemasSwornFT.numeric")`) and operating budget (`PolicOperBudg`, r = `r r_of(police_ci, "PolicOperBudg.numeric")`). Per-capita measures such as officers per capita (r = `r r_of(police_ci, "PolicPerPop.numeric")`) and budget per capita (r = `r r_of(police_ci, "PolicBudgPerPop.numeric")`) are only weakly related. Larger departments serve larger cities, which tend to have higher violent crime rates, so the totals most likely reflect city size.
 
 
 
