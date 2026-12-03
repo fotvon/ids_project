@@ -44,8 +44,6 @@ knitr::opts_chunk$set(fig.retina = 3, dpi = 300, fig.width = 6, fig.asp = 0.618,
 ```
 
 ```{r load-data, include=FALSE}
-
-
 #Loading Data and cleaning
 communities_clean <- read.csv("data/communities_heading.data") |> 
   mutate(across(everything() & !c(communityname.string), ~as.numeric(.)),
