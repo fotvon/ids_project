@@ -182,7 +182,7 @@ Example_Norm_Val |>
     )+
   geom_histogram(bins=10, show.legend = FALSE)+
   theme_bw()+
-  scale_color_manual( values = c("coral","steelblue"))+
+  scale_fill_manual( values = c("coral","steelblue"))+
   facet_wrap(~ Type,
              ncol = 1,
              scale = "free")
@@ -1065,7 +1065,7 @@ kable(SummaryStats, format = "html")
 
 ]
 
-.panel[.panel-name[Statisics Table]
+.panel[.panel-name[Correlation Rankings]
 
 
 ```{r Analyse Edu, out.height=450,echo=FALSE}
@@ -1349,7 +1349,7 @@ kable(SummaryStats, format = "html")
 
 ]
 
-.panel[.panel-name[Statisics Table]
+.panel[.panel-name[Correlation Rankings]
 
 ```{r Analyse Pol, out.height=450,echo=FALSE}
 #Correlation Heat Map plot
@@ -1709,9 +1709,6 @@ ggplot(
 
 class:center
 
-.panelset[
-
-.panel[.panel-name[Final Comparison]
 #Final Comparison
 ```{r Comparison2, include=FALSE}
 StatTable_ALL <- full_join(StatTable_ALL,StatTable_Best) |> 
@@ -1726,14 +1723,7 @@ row_idx <- which(StatTable_ALL$Model == c(row_names)) |>
 kable(head(StatTable_ALL, n = 9L), format = "html") |> 
 row_spec(row = row_idx, bold = TRUE, background = "#71be6e")
 ```
-]
 
-.panel[.panel-name[Removed Variables]
-
-
-
-]
-]
 
 ---
 
@@ -1746,7 +1736,7 @@ ConclusionTable <- StatTable_ALL |>
 
 
 .pull-left[
-###Best Model by Performance
+####Best Model by Performance
 
 *Model Best*
 
