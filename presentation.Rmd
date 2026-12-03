@@ -1779,27 +1779,40 @@ kable(head(ConclusionTable, n = 7L), format = "html")
 ]
 ]
 
+
 .panel[.panel-name[Ethics]
 
-<div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;">
+<div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; text-align: center;display: flex">
 
 <div>
-Point 1
+<h4>Observational Data: </h4>
+The dataset combines data from different surveys and reports, which vary with unmeasured factors. 
+<br>
+As such the relationships found are only indicative of correlation and not causation. 
 </div>
 
-
 <div>
-Point 2
+<h4>Reporting Bias and Measurement Distortion:</h4>
+The dataset includes crime figures, that only include crimes reported to and recorded, and might not reflect the real value. 
+<br>
+Moreover, normalising the values, while preserving relative sizes, does not include actual units and magnitudes. <br>
 </div>
 
-
 <div>
-point 3
+<h4>Selection Bias (in Police Variables): </h4>
+84% of police data are missing, as such not being able to represent the entirety of the communities analyzed, and only includes data from the larger departments. 
+<br>
+This does not allow for us to have an accurate outlook for smaller departments, and does not cover the entirety of the communities. <br>
 </div>
 
-
 <div>
-Point 4
+<h4>Reinforcing Structural Bias: </h4>
+High predicted crime scores could have the result of overpolicing disadvantaged neighborhoods, which then further increases the crime scores recorded. 
+<br>
+This can allow for stereotypes to be proven incorrectly supported. 
+<br>
+</div>
+
 </div>
 
 ]
