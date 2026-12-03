@@ -1746,21 +1746,22 @@ ConclusionTable <- StatTable_ALL |>
 
 
 .pull-left[
-###Best Model by Performance
+####Best Model by Performance
 #### Model All
 ```{r,echo=FALSE}
 paste <- paste0("Explains roughly ",ConclusionTable |> filter(Model == "Model Best") |> pull(RSqrd_Test)*100, "% of the variation in the test data.", collapse = "")
 
 asis_output(paste)
 
+```
+
+```{r,echo=FALSE}
 paste <- paste0("The model also has the lowest CV_RMSE : ",ConclusionTable |> filter(Model == "Model Best") |> pull(CV_RMSE) |> round(digits = 3))
 
 asis_output(paste)
-
 ```
 
-
-### Best Model When Applying Ocram's Razor
+#### Best Model When Applying Ocram's Razor
 #### Model Income Best/ Model Income ALL
 
 ```{r,echo=FALSE}
@@ -1768,17 +1769,19 @@ paste <- paste0("Explains roughly ",ConclusionTable |> filter(Model == "Model Be
 
 asis_output(paste)
 
+```
+
+```{r,echo=FALSE}
 paste <- paste0("Of the 5 assessed categories, the model has the lowest CV_RMSE value : ",ConclusionTable |> filter(Model == "Model Best Income") |> pull(CV_RMSE) |> round(digits = 3))
 
 asis_output(paste)
-
 ```
 
 ]
 
 .pull-right[
 ```{r, echo=FALSE}
-kable(ConclusionTable, format = "html")
+kable(head(ConclusionTable, n = 9L), format = "html")
 ```
 ]
 

@@ -4,7 +4,7 @@
     <title>Communities and Violent Crimes</title>
     <meta charset="utf-8" />
     <meta name="author" content="IBS   William, Fotini, Ankita" />
-    <meta name="date" content="2026-12-02" />
+    <meta name="date" content="2026-12-03" />
     <script src="libs/header-attrs-2.32/header-attrs.js"></script>
     <link href="libs/panelset-0.3.0/panelset.css" rel="stylesheet" />
     <script src="libs/panelset-0.3.0/panelset.js"></script>
@@ -29,7 +29,7 @@ class: center, middle, inverse, title-slide
 ### University of Edinburgh
 ]
 .date[
-### 2026-12-02
+### 2026-12-03
 ]
 
 ---
@@ -1130,11 +1130,108 @@ class:center
 
 ]
 ]
+
 ---
 
 ## Conclusion
 
-blah
+
+
+
+.pull-left[
+###Best Model by Performance
+#### Model All
+Explains roughly 43.1% of the variation in the test data.The model also has the lowest CV_RMSE : 0.165
+
+
+### Best Model When Applying Ocram's Razor
+#### Model Income Best/ Model Income ALL
+
+Explains roughly 40.4% of the variation in the test data.Of the 5 assessed categories, the model has the lowest CV_RMSE value : 0.177
+
+]
+
+.pull-right[
+&lt;table&gt;
+ &lt;thead&gt;
+  &lt;tr&gt;
+   &lt;th style="text-align:left;"&gt; Model &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; RSqrd_Test &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; CV_RMSE &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; NumOfPred &lt;/th&gt;
+  &lt;/tr&gt;
+ &lt;/thead&gt;
+&lt;tbody&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; Model Best &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.431 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.1652534 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 13 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; Model All Income &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.404 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.1771262 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 6 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; Model Best Income &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.404 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.1771262 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 6 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; Model All Educ. &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.279 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.1968750 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 3 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; Model Best Educ. &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.279 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.1968750 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 3 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; Model All Occupation &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.252 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.1987018 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 4 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; Model Best Occupation &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.252 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.1987018 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 3 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; Model All Wealth &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.296 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.1988589 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 3 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; Model Best Wealth &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.296 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.1988589 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 3 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; Model Best Police &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.001 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.2780248 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 2 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; Model All Police &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.010 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.2833045 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 5 &lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+]
+
 
 ---
 
