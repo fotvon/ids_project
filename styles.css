@@ -48,8 +48,8 @@
   --inverse-background-color: #5570aa;
   --inverse-header-color: #F1F1F1;
   --inverse-link-color: rgb(249, 38, 114);
-  --title-slide-background-color: #272822;
-  --title-slide-text-color: #d6d6d6;
+  --title-slide-background-color: #5570aa;
+  --title-slide-text-color: #F1F1F1;
   --header-background-color: #000;
   --header-background-text-color: #FFF;
 }
@@ -131,7 +131,6 @@ a, a > code {
 }
 .title-slide {
   background-color: var(--title-slide-background-color);
-  background-image: url("img/confetti.jpg");
   background-size: cover;
 }
 .title-slide .remark-slide-number {

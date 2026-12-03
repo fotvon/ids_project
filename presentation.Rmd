@@ -1,7 +1,7 @@
 ---
 title: "Communities and Violent Crimes"
 subtitle: "Exploring relationships between Violent Crimes and Other Variables"
-author: "IBS <br> William, Fotini, Ankita"
+author: "IBS <br> William MacKenzie, Fotini Vonatsou, Ankita Sahoo"
 institute: "University of Edinburgh"
 date: "`r Sys.Date()`"
 output:
@@ -1734,38 +1734,37 @@ ConclusionTable <- StatTable_ALL |>
   select(Model,RSqrd_Test,CV_RMSE,NumOfPred)
 ```
 
+.panelset[
+
+.panel[.panel-name[Best Models]
 
 .pull-left[
-####Best Model by Performance
-
-*Model Best*
+**Best Model by Performance : <br> Model Best**
 
 ```{r,echo=FALSE}
-paste <- paste0("Explains roughly ",ConclusionTable |> filter(Model == "Model Best") |> pull(RSqrd_Test)*100, "% of the variation in the test data.", collapse = "")
+paste <- paste0("Explains ",ConclusionTable |> filter(Model == "Model Best") |> pull(RSqrd_Test)*100, "% of variation in the test data.", collapse = "")
+
+asis_output(paste)
+```
+
+```{r,echo=FALSE}
+paste <- paste0("The model has the lowest CV_RMSE : ",ConclusionTable |> filter(Model == "Model Best") |> pull(CV_RMSE) |> round(digits = 3))
+
+asis_output(paste)
+```
+
+
+**Best Model When Applying Ocram's Razor: <br> Model Best Income/ Model ALL Income**
+
+```{r,echo=FALSE}
+paste <- paste0("Explains ",ConclusionTable |> filter(Model == "Model Best Income") |> pull(RSqrd_Test)*100, "% of variation in the test data.", collapse = "")
 
 asis_output(paste)
 
 ```
 
 ```{r,echo=FALSE}
-paste <- paste0("The model also has the lowest CV_RMSE : ",ConclusionTable |> filter(Model == "Model Best") |> pull(CV_RMSE) |> round(digits = 3))
-
-asis_output(paste)
-```
-
-
-#### Best Model When Applying Ocram's Razor:
-*Model Best Income/ Model ALL Income*
-
-```{r,echo=FALSE}
-paste <- paste0("Explains roughly ",ConclusionTable |> filter(Model == "Model Best Income") |> pull(RSqrd_Test)*100, "% of the variation in the test data.", collapse = "")
-
-asis_output(paste)
-
-```
-
-```{r,echo=FALSE}
-paste <- paste0("Of the 5 assessed categories, the model has the lowest CV_RMSE value : ",ConclusionTable |> filter(Model == "Model Best Income") |> pull(CV_RMSE) |> round(digits = 3))
+paste <- paste0("Of the assessed categories, the model has the lowest CV_RMSE value : ",ConclusionTable |> filter(Model == "Model Best Income") |> pull(CV_RMSE) |> round(digits = 3))
 
 asis_output(paste)
 ```
@@ -1775,9 +1774,41 @@ asis_output(paste)
 
 .pull-right[
 ```{r, echo=FALSE}
-kable(head(ConclusionTable, n = 9L), format = "html")
+kable(head(ConclusionTable, n = 7L), format = "html")
 ```
 ]
+]
+
+.panel[.panel-name[Ethics]
+
+<div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;">
+
+<div>
+Point 1
+</div>
+
+
+<div>
+Point 2
+</div>
+
+
+<div>
+point 3
+</div>
+
+
+<div>
+Point 4
+</div>
+
+]
+
+
+]
+
+
+
 
 
 ---
