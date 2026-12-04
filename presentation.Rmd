@@ -1784,30 +1784,30 @@ kable(head(ConclusionTable, n = 7L), format = "html")
 
 <div>
 <h4>Observational Data: </h4>
-The dataset combines data from different surveys and reports, which vary with unmeasured factors. 
+Data from different surveys and reports, which vary with unmeasured factors. 
 <br>
-As such the relationships found are only indicative of correlation and not causation. 
+Relationships are indicative of correlation and not causation. 
 </div>
 
 <div>
 <h4>Reporting Bias and Measurement Distortion:</h4>
-The dataset includes crime figures, that only include crimes reported to and recorded, and might not reflect the real value. 
+Only include crimes reported to and recorded, and might not reflect the real value. 
 <br>
-Moreover, normalising the values, while preserving relative sizes, does not include actual units and magnitudes. <br>
+Normalising the values does not include actual units and magnitudes. <br>
 </div>
 
 <div>
 <h4>Selection Bias (in Police Variables): </h4>
-84% of police data are missing, as such not being able to represent the entirety of the communities analyzed, and only includes data from the larger departments. 
+84% of police data are missing, as such not being able to represent the entirety of the communities analyzed. 
 <br>
-This does not allow for us to have an accurate outlook for smaller departments, and does not cover the entirety of the communities. <br>
+Only includes data from larger departments, not representing smaller department. <br>
 </div>
 
 <div>
 <h4>Reinforcing Structural Bias: </h4>
-High predicted crime scores could have the result of overpolicing disadvantaged neighborhoods, which then further increases the crime scores recorded. 
+High predicted crime scores leads to overpolicing, which then further increases the crime scores recorded. 
 <br>
-This can allow for stereotypes to be proven incorrectly supported. 
+This can allow for stereotypes to be incorrectly supported. 
 <br>
 </div>
 
