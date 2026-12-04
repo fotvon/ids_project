@@ -1099,7 +1099,7 @@ ggplot(aes(x="ViolentCrime",y=reorder(Variable,Value), fill = Value))+
 ```
 ]]
 ---
-## Modeling Crimes & All Occupation Variables
+## Modeling Crimes & All Education Variables
 
 ```{r Model E, include=FALSE}
 #Select the necessary columns from the training and test data
@@ -1382,7 +1382,7 @@ ggplot(aes(x="ViolentCrime",y=reorder(Variable,Value), fill = Value))+
 ```
 ]]
 ---
-## Modeling Crimes & All Occupation Variables
+## Modeling Crimes & All Police Variables
 
 ```{r Model P, include=FALSE}
 #Select the necessary columns from the training and test data
