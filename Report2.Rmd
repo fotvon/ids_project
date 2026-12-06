@@ -1334,12 +1334,31 @@ StatTable_ALL <- full_join(StatTable_W, StatTable_E) |>
 ```
 
 
+```{r best-table, echo = FALSE, message = FALSE, warning = FALSE}
+kable(Equation_best, format = "html") |> 
+  kable_styling(font_size = 11)
+```
 
+```{r best-residuals, echo = FALSE, message = FALSE, warning = FALSE}
+ggplot(Predict, aes(x = .pred, y = resid, colour = ViolentCrimesPerPop.numeric)) +
+  geom_point(size = 1.2, alpha = 0.8) +
+  scale_colour_gradient(low = "steelblue", high = "coral") +
+  theme_bw(base_size = 9) +
+  labs(
+    x = "Predict Value",
+    y = "Residual Value",
+    colour = "Crime"
+  )
+```
 
+```{r Comparison2, echo = FALSE, message = FALSE, warning = FALSE}
+row_names <- c("Model Best")
+row_idx <- which(StatTable_ALL$Model == c(row_names)) |> 
+  as.numeric()
 
-
-
-
+kable(head(StatTable_ALL, n = 9L), format = "html") |> 
+  row_spec(row = row_idx, bold = TRUE, background = "#a1bbed")
+```
 
 ## References
 
