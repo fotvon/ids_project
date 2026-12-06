@@ -38,7 +38,7 @@ The response variable is `ViolentCrimesPerPop`, the number of violent crimes (mu
 All values in this data have been normalised between 0 and 1. This has maintained the distribution and skew of the data, but relationships between data has been lost.
 
 
-```{r import, echo=TRUE}
+```{r import, echo=FALSE}
 #Read the data and read it with the correct delimiter
 communities_df <- read.csv("data/communities.data")
 
@@ -196,6 +196,7 @@ communities_clean_df |>
   mutate(across(where(is.numeric))) |> 
   kable(caption = "Summary statistics for the response and selected predictors (normalised 0-1).")
 ```
+
  **Distribution.**
 Violent crime is strongly right-skewed: the median community scores `r round(median(communities_clean_df$ViolentCrimesPerPop.numeric), 2)` against a mean of `r round(mean(communities_clean_df$ViolentCrimesPerPop.numeric), 2)`, with a long tail of high-crime communities.
 
@@ -235,6 +236,8 @@ risk_tbl <- Risky |>
 
 kable(risk_tbl, caption = " Communities by equal-width violent crime band (each band covers one seventh of the 0-1 scale).")
 ```
+
+
 **Risk bands**
 Splitting the scale into seven equal-width bands makes the skew concrete: `r sum(risk_tbl$Communities[1:2])` communities (`r sum(risk_tbl$Percent[1:2])`%) fall in the two lowest bands but only `r sum(risk_tbl$Communities[6:7])` in the two highest, the bands help to visualize the data better.
 
@@ -344,7 +347,7 @@ bind_rows(
 ```
 ### Wealth
 
-```{r wealth, fig.show="hold", out.width="50%", fig.cap=" Wealth. Left: median income against violent crime. Right: poverty rate against violent crime."}
+```{r wealth, fig.show="hold", out.width="50%", include=FALSE}
 community_long |>
   filter(Category == "medIncome.numeric") |> 
   drop_na() |> 
@@ -370,9 +373,53 @@ ggplot(communities_clean_df, aes(x=PctPopUnderPov.numeric, y=ViolentCrimesPerPop
               se = TRUE,
               colour = "steelblue")
 ```
+
+
+```{r wealth2, fig.show="hold", out.width="50%"}
+x <- "Violent Crime Rate"
+y <- c(
+  "Median Income",
+  "Per Capita Income",
+  "Population Under Poverty"
+)
+
+data <- expand.grid(X = x, Y = y)
+
+data$Z <- c(
+  cor(communities_clean_df$medIncome.numeric, communities_clean_df$ViolentCrimesPerPop.numeric, use = "complete.obs"),
+  cor(communities_clean_df$perCapInc.numeric, communities_clean_df$ViolentCrimesPerPop.numeric, use = "complete.obs"),
+  cor(communities_clean_df$PctPopUnderPov.numeric, communities_clean_df$ViolentCrimesPerPop.numeric, use = "complete.obs")
+)
+
+# Heatmap
+ggplot(data, aes(X, reorder(Y, Z), fill = Z)) +
+  geom_tile(color = "white", linewidth = 1) +
+  geom_text(aes(label = round(Z, 2)), size = 4) +
+  scale_fill_gradient2(
+    low = "steelblue",
+    mid = "white",
+    high = "coral",
+    midpoint = 0,
+    limits = c(-1, 1)
+  ) +
+  theme_minimal() +
+  labs(
+    title = "Wealth Correlated with Violent Crime",
+    x = "",
+    y = "",
+    fill = "Correlation (r)"
+  )
+
+#poverty rate scatterplot.
+ggplot(communities_clean_df, aes(x=PctPopUnderPov.numeric, y=ViolentCrimesPerPop.numeric)) + 
+    geom_point(alpha = 0.3) + geom_smooth(method = lm,
+              se = TRUE,
+              colour = "steelblue")
+```
 Poverty is the stronger wealth correlate (r = `r r_of(wealth_ci, "PctPopUnderPov.numeric")`), and median income is negatively related to crime (r = `r r_of(wealth_ci, "medIncome.numeric")`). Confidence intervals are narrow because n is large.
 
-## Income
+
+### Income
 
 ```{r income, fig.show="hold", out.width="50%", fig.height=4, fig.width=6.5, fig.cap="Income sources. Left: correlation with violent crime. Right: investment income against violent crime."}
 x <- "Violent Crime Rate"
@@ -423,7 +470,7 @@ ggplot(communities_clean_df, aes(x=pctWInvInc.numeric, y=ViolentCrimesPerPop.num
 
 The plots show that the source of income matters more than its level. Reliance on public assistance (r = `r r_of(income_ci, "pctWPubAsst.numeric")`) is positively related to crime, while investment and rental income (r = `r r_of(income_ci, "pctWInvInc.numeric")`) is negatively related. 
 
-## Occupation and employment
+### Occupation and employment
 
 
 ```{r occupation, fig.show="hold", out.width="50%", fig.height=4, fig.width=6.5, fig.cap="Employment. Left: correlation with violent crime. Right: unemployment against violent crime."}
@@ -468,7 +515,7 @@ ggplot(communities_clean_df, aes(x=PctUnemployed.numeric, y=ViolentCrimesPerPop.
 
 Unemployment shows the strongest correlation (r = `r r_of(occupation_ci, "PctUnemployed.numeric")`), while the share of the population in employment is negatively related (r = `r r_of(occupation_ci, "PctEmploy.numeric")`). Employment in manufacturing (r = `r r_of(occupation_ci, "PctEmplManu.numeric")`) and in professional services (r = `r r_of(occupation_ci, "PctEmplProfServ.numeric")`) shows almost no relationship, so whether people have work matters more than the type of work.
 
-## Education
+### Education
 
 ```{r education, fig.show="hold", out.width="50%", fig.height=4, fig.width=6.5, fig.cap="Education. Left: correlation with violent crime. Right: share without a high school diploma against violent crime."}
 x <- "Violent Crime Rate"
@@ -510,10 +557,10 @@ ggplot(communities_clean_df, aes(x=PctNotHSGrad.numeric, y=ViolentCrimesPerPop.n
 ```
 Low education is positively related to crime (not high school graduates, r = `r r_of(education_ci, "PctNotHSGrad.numeric")`) and an education of a BSc degree or more is negatively related (r = `r r_of(education_ci, "PctBSorMore.numeric")`). 
 
-## Police characteristics
+### Police characteristics
 
 
-```{r police, fig.show="hold", out.width="50%", fig.height=4.6, fig.cap="Figure 9: Police characteristics (police subset only). Left: correlation with violent crime. Right: strongest relationship."}
+```{r police, fig.show="hold", out.width="50%", fig.height=4.6, fig.cap="Police characteristics (police subset only). Left: correlation with violent crime. Right: strongest relationship."}
 #ADDED: police variables, using the police subset, in the same style as the earlier plots
 police_ranked <- police_ci |> 
   arrange(desc(abs(r)))
@@ -538,36 +585,425 @@ Police data exist for only `r nrow(police_df)` communities, so confidence interv
 
 
 
-
-
-
-
-
-
-The write-up of your project and findings go here. 
-
-Think of this as the text of your presentation with some extra detail to cover what there was not time to discuss in the presentation. This might include any assumptions you made when doing your analysis, any limitations of the work you have done or any ideas you have for future work. Feel free to split this section into subsections to make it easier to read. 
-
-The length should be roughly 1,500 words. 
-If you want to use a word count addin, you can install this by copying and pasting the following into RStudio:
-
-`devtools::install_github("benmarwick/wordcountaddin", type = "source", dependencies = TRUE)`
-
-You will then need to restart RStudio. Once you have done that, select the text you want to count the words of, go to Addins, and select the `Word count` addin.
-This addin counts words using two different algorithms, but the results should be similar and as long as you're in the ballpark of 1,500 words, you're good! 
-The addin will ignore code chunks and only count the words in prose. If you don't want to use the addin you can always copy and paste the text into Microsoft Word to do a Word Count!
-
-You can also load your data here and present any analysis results / plots.
-Make sure to hide your code with  `echo = FALSE` unless the point you are trying to make is about the code itself, in which case you should show your code.
-
-
-
-
 ### Modelling Violent Crime
 
-Because ViolentCrimesPerPop is a continuous rate normalised on $[0, 1]$, we used multiple linear regression (lm) to model how community characteristics jointly explain violent crime. Matching our presentation workflow, we partitioned the data using a 75/25 train–test split (set.seed(1234), $n_{\text{train}} = 1,495$, $n_{\text{test}} = 499$) prior to model fitting to prevent data leakage.
+Multiple linear regression was used to model how multiple community characteristics explain violent crime. This decision was based on the fact that ViolentCrimesPerPop is a normalized rate on [0,1]. To prevent data leakage, the data was divided into a 75/25 train-test split prior to the model fitting. 
 
-We first estimated five category-specific linear models on the training set—Wealth, Income Sources, Occupation, Education, and Police Operations (fitted on the $n_{\text{train}} = 236$ complete LEMAS cases)—and applied CV-guided backward elimination within each domain to retain only predictors that improved 10-fold cross-validated RMSE. Combining the surviving socioeconomic predictors yielded our 13-predictor Combined Best Model (Model Best). Table 1 reports parameter estimates and 95% confidence intervals for its key predictors.
+The five category linear models were first estimated and applied CV-guided backward elimination for each category to keep only predictors that improved the 10-fold cross-validated RMSE. 
+
+```{r section5a-models, echo = FALSE, message = FALSE, warning = FALSE}
+
+library(tidymodels)
+library(kableExtra)
+
+#Split the data into a training and testing subset
+set.seed(1234)
+communities_split <- initial_split(communities_clean_df, prop = 0.75)
+train <- training(communities_split)
+test <- testing(communities_split)
+
+folds <- vfold_cv(train, v = 10)
+
+#Define the Models
+communities_mod <- linear_reg() |> 
+  set_engine("lm")
+
+Best_remaining <- character(0)
+
+# --- 1. WEALTH ---
+Variables <- c("medIncome.numeric","perCapInc.numeric","PctPopUnderPov.numeric","ViolentCrimesPerPop.numeric")
+training_data <- train |> select(Variables)
+testing_data <- test |> select(Variables)
+folds <- vfold_cv(training_data, v = 10)
+
+recipe <- recipe(ViolentCrimesPerPop.numeric ~ ., data = training_data) |> 
+  step_naomit() |> 
+  step_dummy(all_nominal(), -all_outcomes()) |> 
+  step_zv(all_predictors())
+
+communities_wflow <- workflow() |> 
+  add_model(communities_mod) |> 
+  add_recipe(recipe)
+
+Fit <- communities_wflow |> fit(training_data)
+
+RMSE_RSQ <- communities_wflow |> 
+  fit_resamples(folds) |> 
+  collect_metrics(summarize = FALSE) |> 
+  select(id,.estimate,.metric) |> 
+  pivot_wider(names_from = .metric, values_from = .estimate)
+
+Predict <- predict(Fit, testing_data) |> 
+  bind_cols(testing_data |> select(ViolentCrimesPerPop.numeric)) |> 
+  mutate(resid = ViolentCrimesPerPop.numeric - .pred)
+
+RSqrd_Test <- rsq(Predict, truth = ViolentCrimesPerPop.numeric, .pred)
+
+StatTable_All <- tibble(Model = c("Model All Wealth"),
+                   CV_RSqrd_Train = round(mean(RMSE_RSQ$rsq), digits = 3),
+                   RSqrd_Test = round(RSqrd_Test$.estimate, digits = 3),
+                   AdjRSqrd_Train = round(c(glance(Fit)$adj.r.squared), digits = 3),
+                   CV_RMSE = mean(RMSE_RSQ$rmse),
+                   NumOfPred = c(nrow(summary(recipe))-1))
+
+cv_rmse <- function(drop){
+  workflow() |> 
+    add_model(communities_mod) |> 
+    add_recipe(recipe |> step_rm(starts_with(drop))) |> 
+    fit_resamples(folds) |> 
+    collect_metrics() |> 
+    filter(.metric == "rmse") |> 
+    pull(mean)
+}
+
+vars <- c(Variables[!Variables %in% c("ViolentCrimesPerPop.numeric")])
+dropped <- character(0)
+best <- cv_rmse(dropped)
+history <- tibble()
+
+repeat{
+  remaining <- setdiff(vars,dropped)
+  if (length(remaining) == 1) break
+  score <- map_dbl(remaining, ~cv_rmse(c(dropped,.x)))
+  history <- bind_rows(history,
+                       tibble(round = length(dropped)+1, drop = remaining, cv_rmse = score))
+  if( min(score) >= best) break
+  dropped <- c(dropped, remaining[which.min(score)])
+  best <- min(score)
+}
+
+Fit <- workflow() |> 
+  add_model(communities_mod) |> 
+  add_recipe(recipe |> step_rm(starts_with(dropped))) |> 
+  fit(training_data)
+
+RMSE_RSQ <- communities_wflow |> 
+  fit_resamples(folds) |> 
+  collect_metrics(summarize = FALSE) |> 
+  select(id,.estimate,.metric) |> 
+  pivot_wider(names_from = .metric, values_from = .estimate)
+
+StatTable_Best <- tibble(Model = c("Model Best Wealth"),
+                   CV_RSqrd_Train = round(mean(RMSE_RSQ$rsq), digits = 3),
+                   RSqrd_Test = round(RSqrd_Test$.estimate, digits = 3),
+                   AdjRSqrd_Train = round(c(glance(Fit)$adj.r.squared), digits = 3),
+                   CV_RMSE = mean(RMSE_RSQ$rmse),
+                   NumOfPred = c(length(remaining)))
+
+Best_remaining <- c(Best_remaining, remaining)
+StatTable_W <- full_join(StatTable_All, StatTable_Best)
+
+# --- 2. INCOME ---
+Variables <- c("ViolentCrimesPerPop.numeric","pctWWage.numeric","pctWFarmSelf.numeric","pctWInvInc.numeric","pctWSocSec.numeric","pctWPubAsst.numeric","pctWRetire.numeric")
+training_data <- train |> select(Variables)
+testing_data <- test |> select(Variables)
+folds <- vfold_cv(training_data, v = 10)
+
+recipe <- recipe(ViolentCrimesPerPop.numeric ~ ., data = training_data) |> 
+  step_naomit() |> 
+  step_dummy(all_nominal(), -all_outcomes()) |> 
+  step_zv(all_predictors())
+
+communities_wflow <- workflow() |> 
+  add_model(communities_mod) |> 
+  add_recipe(recipe)
+
+Fit <- communities_wflow |> fit(training_data)
+
+RMSE_RSQ <- communities_wflow |> 
+  fit_resamples(folds) |> 
+  collect_metrics(summarize = FALSE) |> 
+  select(id,.estimate,.metric) |> 
+  pivot_wider(names_from = .metric, values_from = .estimate)
+
+Predict <- predict(Fit, testing_data) |> 
+  bind_cols(testing_data |> select(ViolentCrimesPerPop.numeric)) |> 
+  mutate(resid = ViolentCrimesPerPop.numeric - .pred)
+
+RSqrd_Test <- rsq(Predict, truth = ViolentCrimesPerPop.numeric, .pred)
+
+StatTable_All <- tibble(Model = c("Model All Income"),
+                   CV_RSqrd_Train = round(mean(RMSE_RSQ$rsq), digits = 3),
+                   RSqrd_Test = round(RSqrd_Test$.estimate, digits = 3),
+                   AdjRSqrd_Train = round(c(glance(Fit)$adj.r.squared), digits = 3),
+                   CV_RMSE = mean(RMSE_RSQ$rmse),
+                   NumOfPred = c(nrow(summary(recipe))-1))
+
+vars <- c(Variables[!Variables %in% c("ViolentCrimesPerPop.numeric")])
+dropped <- character(0)
+best <- cv_rmse(dropped)
+history <- tibble()
+
+repeat{
+  remaining <- setdiff(vars,dropped)
+  if (length(remaining) == 1) break
+  score <- map_dbl(remaining, ~cv_rmse(c(dropped,.x)))
+  history <- bind_rows(history,
+                       tibble(round = length(dropped)+1, drop = remaining, cv_rmse = score))
+  if( min(score) >= best) break
+  dropped <- c(dropped, remaining[which.min(score)])
+  best <- min(score)
+}
+
+Fit <- workflow() |> 
+  add_model(communities_mod) |> 
+  add_recipe(recipe |> step_rm(starts_with(dropped))) |> 
+  fit(training_data)
+
+RMSE_RSQ <- communities_wflow |> 
+  fit_resamples(folds) |> 
+  collect_metrics(summarize = FALSE) |> 
+  select(id,.estimate,.metric) |> 
+  pivot_wider(names_from = .metric, values_from = .estimate)
+
+StatTable_Best <- tibble(Model = c("Model Best Income"),
+                   CV_RSqrd_Train = round(mean(RMSE_RSQ$rsq), digits = 3),
+                   RSqrd_Test = round(RSqrd_Test$.estimate, digits = 3),
+                   AdjRSqrd_Train = round(c(glance(Fit)$adj.r.squared), digits = 3),
+                   CV_RMSE = mean(RMSE_RSQ$rmse),
+                   NumOfPred = c(length(remaining)))
+
+Best_remaining <- c(Best_remaining, remaining)
+StatTable_I <- full_join(StatTable_All, StatTable_Best)
+
+# --- 3. OCCUPATION ---
+Variables <- c("ViolentCrimesPerPop.numeric","PctUnemployed.numeric","PctEmploy.numeric","PctEmplManu.numeric","PctEmplProfServ.numeric")
+training_data <- train |> select(Variables)
+testing_data <- test |> select(Variables)
+folds <- vfold_cv(training_data, v = 10)
+
+recipe <- recipe(ViolentCrimesPerPop.numeric ~ ., data = training_data) |> 
+  step_naomit() |> 
+  step_dummy(all_nominal(), -all_outcomes()) |> 
+  step_zv(all_predictors())
+
+communities_wflow <- workflow() |> 
+  add_model(communities_mod) |> 
+  add_recipe(recipe)
+
+Fit <- communities_wflow |> fit(training_data)
+
+RMSE_RSQ <- communities_wflow |> 
+  fit_resamples(folds) |> 
+  collect_metrics(summarize = FALSE) |> 
+  select(id,.estimate,.metric) |> 
+  pivot_wider(names_from = .metric, values_from = .estimate)
+
+Predict <- predict(Fit, testing_data) |> 
+  bind_cols(testing_data |> select(ViolentCrimesPerPop.numeric)) |> 
+  mutate(resid = ViolentCrimesPerPop.numeric - .pred)
+
+RSqrd_Test <- rsq(Predict, truth = ViolentCrimesPerPop.numeric, .pred)
+
+StatTable_All <- tibble(Model = c("Model All Occupation"),
+                   CV_RSqrd_Train = round(mean(RMSE_RSQ$rsq), digits = 3),
+                   RSqrd_Test = round(RSqrd_Test$.estimate, digits = 3),
+                   AdjRSqrd_Train = round(c(glance(Fit)$adj.r.squared), digits = 3),
+                   CV_RMSE = mean(RMSE_RSQ$rmse),
+                   NumOfPred = c(nrow(summary(recipe))-1))
+
+vars <- c(Variables[!Variables %in% c("ViolentCrimesPerPop.numeric")])
+dropped <- character(0)
+best <- cv_rmse(dropped)
+history <- tibble()
+
+repeat{
+  remaining <- setdiff(vars,dropped)
+  if (length(remaining) == 1) break
+  score <- map_dbl(remaining, ~cv_rmse(c(dropped,.x)))
+  history <- bind_rows(history,
+                       tibble(round = length(dropped)+1, drop = remaining, cv_rmse = score))
+  if( min(score) >= best) break
+  dropped <- c(dropped, remaining[which.min(score)])
+  best <- min(score)
+}
+
+Fit <- workflow() |> 
+  add_model(communities_mod) |> 
+  add_recipe(recipe |> step_rm(starts_with(dropped))) |> 
+  fit(training_data)
+
+RMSE_RSQ <- communities_wflow |> 
+  fit_resamples(folds) |> 
+  collect_metrics(summarize = FALSE) |> 
+  select(id,.estimate,.metric) |> 
+  pivot_wider(names_from = .metric, values_from = .estimate)
+
+StatTable_Best <- tibble(Model = c("Model Best Occupation"),
+                   CV_RSqrd_Train = round(mean(RMSE_RSQ$rsq), digits = 3),
+                   RSqrd_Test = round(RSqrd_Test$.estimate, digits = 3),
+                   AdjRSqrd_Train = round(c(glance(Fit)$adj.r.squared), digits = 3),
+                   CV_RMSE = mean(RMSE_RSQ$rmse),
+                   NumOfPred = c(length(remaining)))
+
+Best_remaining <- c(Best_remaining, remaining)
+StatTable_O <- full_join(StatTable_All, StatTable_Best)
+
+# --- 4. EDUCATION ---
+Variables <- c("ViolentCrimesPerPop.numeric","PctLess9thGrade.numeric","PctNotHSGrad.numeric","PctBSorMore.numeric")
+training_data <- train |> select(Variables)
+testing_data <- test |> select(Variables)
+folds <- vfold_cv(training_data, v = 10)
+
+recipe <- recipe(ViolentCrimesPerPop.numeric ~ ., data = training_data) |> 
+  step_naomit() |> 
+  step_dummy(all_nominal(), -all_outcomes()) |> 
+  step_zv(all_predictors())
+
+communities_wflow <- workflow() |> 
+  add_model(communities_mod) |> 
+  add_recipe(recipe)
+
+Fit <- communities_wflow |> fit(training_data)
+
+RMSE_RSQ <- communities_wflow |> 
+  fit_resamples(folds) |> 
+  collect_metrics(summarize = FALSE) |> 
+  select(id,.estimate,.metric) |> 
+  pivot_wider(names_from = .metric, values_from = .estimate)
+
+Predict <- predict(Fit, testing_data) |> 
+  bind_cols(testing_data |> select(ViolentCrimesPerPop.numeric)) |> 
+  mutate(resid = ViolentCrimesPerPop.numeric - .pred)
+
+RSqrd_Test <- rsq(Predict, truth = ViolentCrimesPerPop.numeric, .pred)
+
+StatTable_All <- tibble(Model = c("Model All Educ."),
+                   CV_RSqrd_Train = round(mean(RMSE_RSQ$rsq), digits = 3),
+                   RSqrd_Test = round(RSqrd_Test$.estimate, digits = 3),
+                   AdjRSqrd_Train = round(c(glance(Fit)$adj.r.squared), digits = 3),
+                   CV_RMSE = mean(RMSE_RSQ$rmse),
+                   NumOfPred = c(nrow(summary(recipe))-1))
+
+vars <- c(Variables[!Variables %in% c("ViolentCrimesPerPop.numeric")])
+dropped <- character(0)
+best <- cv_rmse(dropped)
+history <- tibble()
+
+repeat{
+  remaining <- setdiff(vars,dropped)
+  if (length(remaining) == 1) break
+  score <- map_dbl(remaining, ~cv_rmse(c(dropped,.x)))
+  history <- bind_rows(history,
+                       tibble(round = length(dropped)+1, drop = remaining, cv_rmse = score))
+  if( min(score) >= best) break
+  dropped <- c(dropped, remaining[which.min(score)])
+  best <- min(score)
+}
+
+Fit <- workflow() |> 
+  add_model(communities_mod) |> 
+  add_recipe(recipe |> step_rm(starts_with(dropped))) |> 
+  fit(training_data)
+
+RMSE_RSQ <- Fit |> 
+  fit_resamples(folds) |> 
+  collect_metrics(summarize = FALSE) |> 
+  select(id,.estimate,.metric) |> 
+  group_by(.metric) |> 
+  summarise(mean = mean(.estimate))
+
+Predict <- predict(Fit, testing_data) |> 
+  bind_cols(testing_data |> select(ViolentCrimesPerPop.numeric)) |> 
+  mutate(resid = ViolentCrimesPerPop.numeric - .pred)
+
+RSqrd_Test <- rsq(Predict, truth = ViolentCrimesPerPop.numeric, .pred)
+
+StatTable_Best <- tibble(Model = c("Model Best Educ."),
+                   CV_RSqrd_Train = round(RMSE_RSQ |> filter(.metric == "rsq") |> pull(mean), digits = 3),
+                   RSqrd_Test = round(RSqrd_Test$.estimate, digits = 3),
+                   AdjRSqrd_Train = round(c(glance(Fit)$adj.r.squared), digits = 3),
+                   CV_RMSE = best,
+                   NumOfPred = c(length(remaining)))
+
+Best_remaining <- c(Best_remaining, remaining)
+StatTable_E <- full_join(StatTable_All, StatTable_Best)
+
+# --- 5. POLICE ---
+Variables <- c("ViolentCrimesPerPop.numeric","LemasSwFTFieldPerPop.numeric","LemasPctPolicOnPatr.numeric","LemasPctOfficDrugUn.numeric","PolicBudgPerPop.numeric","LemasSwFTPerPop.numeric")
+set.seed(1234)
+police_split <- initial_split(communities_na_df, prop = 0.75)
+training_data <- training(police_split) |> select(all_of(Variables)) |> drop_na()
+testing_data <- testing(police_split) |> select(all_of(Variables)) |> drop_na()
+folds <- vfold_cv(training_data, v = 10)
+
+recipe <- recipe(ViolentCrimesPerPop.numeric ~ ., data = training_data) |> 
+  step_naomit() |> 
+  step_dummy(all_nominal(), -all_outcomes()) |> 
+  step_zv(all_predictors())
+
+communities_wflow <- workflow() |> 
+  add_model(communities_mod) |> 
+  add_recipe(recipe)
+
+Fit <- communities_wflow |> fit(training_data)
+
+RMSE_RSQ <- communities_wflow |> 
+  fit_resamples(folds) |> 
+  collect_metrics(summarize = FALSE) |> 
+  select(id,.estimate,.metric) |> 
+  pivot_wider(names_from = .metric, values_from = .estimate)
+
+Predict <- predict(Fit, testing_data) |> 
+  bind_cols(testing_data |> select(ViolentCrimesPerPop.numeric)) |> 
+  mutate(resid = ViolentCrimesPerPop.numeric - .pred)
+
+RSqrd_Test <- rsq(Predict, truth = ViolentCrimesPerPop.numeric, .pred)
+
+StatTable_All <- tibble(Model = c("Model All Police"),
+                   CV_RSqrd_Train = round(mean(RMSE_RSQ$rsq), digits = 3),
+                   RSqrd_Test = round(RSqrd_Test$.estimate, digits = 3),
+                   AdjRSqrd_Train = round(c(glance(Fit)$adj.r.squared), digits = 3),
+                   CV_RMSE = mean(RMSE_RSQ$rmse),
+                   NumOfPred = c(nrow(summary(recipe))-1))
+
+vars <- c(Variables[!Variables %in% c("ViolentCrimesPerPop.numeric")])
+dropped <- character(0)
+best <- cv_rmse(dropped)
+history <- tibble()
+
+repeat{
+  remaining <- setdiff(vars,dropped)
+  if (length(remaining) == 1) break
+  score <- map_dbl(remaining, ~cv_rmse(c(dropped,.x)))
+  history <- bind_rows(history,
+                       tibble(round = length(dropped)+1, drop = remaining, cv_rmse = score))
+  if( min(score) >= best) break
+  dropped <- c(dropped, remaining[which.min(score)])
+  best <- min(score)
+}
+
+Fit <- workflow() |> 
+  add_model(communities_mod) |> 
+  add_recipe(recipe |> step_rm(starts_with(dropped))) |> 
+  fit(training_data)
+
+RMSE_RSQ <- Fit |> 
+  fit_resamples(folds) |> 
+  collect_metrics(summarize = FALSE) |> 
+  select(id,.estimate,.metric) |> 
+  group_by(.metric) |> 
+  summarise(mean = mean(.estimate))
+
+Predict <- predict(Fit, testing_data) |> 
+  bind_cols(testing_data |> select(ViolentCrimesPerPop.numeric)) |> 
+  mutate(resid = ViolentCrimesPerPop.numeric - .pred)
+
+RSqrd_Test <- rsq(Predict, truth = ViolentCrimesPerPop.numeric, .pred)
+
+StatTable_Best <- tibble(Model = c("Model Best Police"),
+                   CV_RSqrd_Train = round(RMSE_RSQ |> filter(.metric == "rsq") |> pull(mean), digits = 3),
+                   RSqrd_Test = round(RSqrd_Test$.estimate, digits = 3),
+                   AdjRSqrd_Train = round(c(glance(Fit)$adj.r.squared), digits = 3),
+                   CV_RMSE = best,
+                   NumOfPred = c(length(remaining)))
+
+StatTable_P <- full_join(StatTable_All, StatTable_Best)
+
+```
+
+
+
 
 ```{r section5-models, echo = FALSE, message = FALSE, warning = FALSE}
 library(tidymodels)
@@ -617,13 +1053,11 @@ Fit <- workflow() |>
 tidy(Fit, conf.int = TRUE) |> 
   filter(term != "(Intercept)") |> 
   mutate(term = nm(term)) |> 
-  arrange(p.value) |> 
-  slice_head(n = 8) |> 
+  arrange(p.value) |>
   mutate(across(c(estimate, std.error, conf.low, conf.high), ~ round(., 3)),
          p.value = signif(p.value, 3)) |> 
   select(Predictor = term, Estimate = estimate, `Std. Error` = std.error,
-         `95% CI Low` = conf.low, `95% CI High` = conf.high, `p-value` = p.value) |> 
-  kable(caption = "Top predictors in the Combined Best Linear Model with 95% confidence intervals.")
+         `95% CI Low` = conf.low, `95% CI High` = conf.high, `p-value` = p.value) 
 ```
 
 Comparing single-domain models against Model Best highlights multicollinearity among socioeconomic indicators: once pctWInvInc, pctWPubAsst, and PctNotHSGrad are included simultaneously, several overlapping measures (such as pctWWage and PctUnemployed) see their partial slopes attenuate and their 95% confidence intervals cross zero.
@@ -1224,7 +1658,7 @@ StatTable_ALL |>
   kable(caption = "Model validation comparison across 10-fold cross-validation and held-out test set (ordered by CV RMSE).")
 ```
 
-Examining the test-set residual plot (Figure 10) reveals two structural limitations of the linear specification. First, residuals display mild heteroscedasticity (fanning outward as predicted values rise) and a sharp diagonal lower boundary resulting from ViolentCrimesPerPop being bounded below at $0$. Second, the model systematically underpredicts extreme upper-tail outliers (communities with observed normalised rates near $1.0$), showing that linear combinations of community averages cannot fully capture acute local drivers of violence.
+Examining the test-set residual plot reveals two structural limitations of the linear specification. First, residuals display mild heteroscedasticity (fanning outward as predicted values rise) and a sharp diagonal lower boundary resulting from ViolentCrimesPerPop being bounded below at $0$. Second, the model systematically underpredicts extreme upper-tail outliers (communities with observed normalised rates near $1.0$), showing that linear combinations of community averages cannot fully capture acute local drivers of violence.
 
 ```{r section6b-models, echo = FALSE, message = FALSE, warning = FALSE}
 
@@ -1248,7 +1682,7 @@ Predict |>
 
 ```
 
-Examining the test-set residual plot (Figure 10) reveals two structural limitations of the linear specification. First, residuals display mild heteroscedasticity (fanning outward as predicted values rise) and a sharp diagonal lower boundary resulting from ViolentCrimesPerPop being bounded below at 0. Second, the model systematically underpredicts extreme upper-tail outliers (communities with observed normalised rates near 1.0), showing that linear combinations of community averages cannot fully capture acute local drivers of violence.
+Examining the test-set residual plot  reveals two structural limitations of the linear specification. First, residuals display mild heteroscedasticity (fanning outward as predicted values rise) and a sharp diagonal lower boundary resulting from ViolentCrimesPerPop being bounded below at 0. Second, the model systematically underpredicts extreme upper-tail outliers (communities with observed normalised rates near 1.0), showing that linear combinations of community averages cannot fully capture acute local drivers of violence.
 
 
 ## References
