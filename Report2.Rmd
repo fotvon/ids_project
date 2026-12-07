@@ -30,16 +30,16 @@ What community statistics, in categories such as wealth, income, education, occu
 
 ## Data
 
-This data set was donated in 2009, but the data itself combines information from other data like: 1990 US Census, law enforcement data from the 1990 US LEMAS survey, crime data from the 1995 FBI UCR (Michael Redmond,2009).
+This data set was donated in 2009, but the data itself combines information from other data like: 1990 US Census, law enforcement data from the 1990 US LEMAS survey, crime data from the 1995 FBI UCR (Michael Redmond, 2009).
 
 
-In this data set, 1994 observations were recorded across 128 variables. These included variables related to demographics, socio-economics, education, police informatics, violent crimes and others (Michael Redmond,2009). The data does include missing values (Michael Redmond,2009), some of these variables recorded 84% NA values in their observations.
+In this data set, 1994 observations were recorded across 128 variables. These included variables related to demographics, socio-economics, education, police informatics, violent crimes and others (Michael Redmond, 2009). The data does include missing values (Michael Redmond, 2009), some of these variables recorded 84% NA values in their observations.
 
 
-The response variable is `ViolentCrimesPerPop`, the number of violent crimes (murder, rape, robbery and assault) per 100,000 residents. We examine five groups of explanatory variables: wealth, income, occupation and employment, education and police charcertistics.
+The response variable is `ViolentCrimesPerPop`, the number of violent crimes (murder, rape, robbery and assault) per 100,000 residents. We examine five groups of explanatory variables: wealth, income, occupation and employment, education and police characteristics
 
 
-All values in this data have been normalised between 0 and 1. This has maintained the distribution and skew of the data, but relationships between data has been lost.
+All values in this data have been normalised between 0 and 1. This has maintained the distribution and skew of the data, but magnitudes and units in data have been lost.
 
 
 ```{r import, echo=FALSE}
@@ -87,17 +87,17 @@ nm <- function(x) sub("\\.numeric$", "", x)
 
 **Missing values.** 
 
-Missing entries were stored as `?`, so those columns are read as text. Converting `?` to `NA` allowed all columns to be numeric. Removing variables with over 50% missing data leaves `r ncol(communities_clean_df)` columns (the `county` and `community` codes plus the police variables, which were only collected for larger departments) leaves `r ncol(communities_clean_df)` columns. As a result, police characteristics are not analysed in this report.
+Missing entries were stored as `?`, so those columns are read as text. Converting `?` to `NA` allowed all columns to be numeric. Removing variables with over 50% missing data leaves `r ncol(communities_clean_df)` columns (the `county` and `community` codes plus the police variables, which were only collected for larger departments) leaves `r ncol(communities_clean_df) - length(removed_vars)` complete columns. 
 
-###Key Variables:
+### Key Variables:
 
-####Response Variable:
+#### Response Variable:
   
   1. ViolentCrimesPerPop  - numeric [0,1]    
   -total number of violent crimes per 100K population
 
 
-####Explanatory Variables:
+#### Explanatory Variables:
 
 **Wealth Variables:**
   
@@ -184,7 +184,7 @@ In total, we will be examining 23 different variables from this data set. 22 of 
 
 ## Findings
 
-###General Data Analysis
+### General Data Analysis
 
 **Distribution**
 
@@ -1110,11 +1110,11 @@ top_police <- police_ci |>
   pull(Variable) |> 
   first()
 
-ggplot(police_df, aes(x = .data[[top_police]], y = ViolentCrimesPerPop.numeric)) + 
+ggplot(police_df, aes(x = LemasSwFTPerPop.numeric, y = ViolentCrimesPerPop.numeric)) + 
   geom_point(alpha = 0.3) + 
   geom_smooth(method = lm, formula = y ~ x, se = TRUE, colour = "steelblue")
 ```
-Lastly, the variable with the highest correlation of the police category measures the number of police cars. However, it is noticeable that the correlation between all of the police variables and violent crimes is very low, with the highest correlation being r=0.18.
+Lastly, the variable with the highest correlation of the police category measures the number of sworn full-time police officers. However, it is noticeable that the correlation between all of the police variables and violent crimes is very low, with the highest correlation being r=0.16.
 
 
 ```{r p2, echo = FALSE, message = FALSE, warning = FALSE}
@@ -1257,10 +1257,16 @@ StatTable_Compare <- full_join(StatTable_W, StatTable_E) |>
   full_join(StatTable_P) |> 
   arrange(CV_RMSE)
 
-kable(StatTable_Compare) |> 
-  row_spec(row = c(9, 10, 6, 5), bold = TRUE, background = "#f2c6bd")
+kable(StatTable_Compare)
 
 ```
+When comparing the category models, we can determine that out of the five categories defined earlier, the income variables, as a whole, have the greatest effect on violent crimes in the community. As shown by the table it can explain 41.9% of the variation of crime, when tested it was able to explain 40.4% percent of the variation of crime, which is higher than the other categories. It also has the smallest root mean squared error, it being 0.177. It is also worth noting that this might be because it is one of the categories with the most variables included, and has the variable with the highest correlation (income from investment). 
+
+On the other hand, the group of variables with the smallest effect on violent crimes are the police variables. This is clear since it can only explain 4.9% of the variance of crime, when tested could only explain 1.0% of the data, and has the largest root mean squared error, which is 0.28. 
+
+Moreover, by doing CV-guided backward elimination we can tell for which categories variables help improve the model. In categories like occupation, 3 variables were shown to be as effective as 4. However, when it came to the police category, 2 predictors were shown to be more effective than 5, increasing the CV-R^2 to 11.9% and decreasing RMSE to 0.27 (however when tested R^2 was found to be lower at 0.1%).  This shows how the police category consists of several variables that do not help predict violent crime. 
+
+
 
 ```{r Best, echo = FALSE, message = FALSE, warning = FALSE}
 # Select the necessary columns from the training and test data
@@ -1356,10 +1362,14 @@ StatTable_ALL <- full_join(StatTable_W, StatTable_E) |>
 
 ```
 
+#### Model Best
+By repeating CV-guided backward elimination the best predictive model was found, by using the variables that maximize the CV-R^2, to find the optimal model. The resultant model is described in the table below. 
 
 ```{r best-table, echo = FALSE, message = FALSE, warning = FALSE}
 kable(Equation_best) 
 ```
+
+To then understand the ability of the model to predict violent crime, the residual values were plotted against the predicted values. This allows us to understand if there are any patterns in how the model predicts. 
 
 ```{r best-residuals, echo = FALSE, message = FALSE, warning = FALSE}
 ggplot(Predict, aes(x = .pred, y = resid, colour = ViolentCrimesPerPop.numeric)) +
@@ -1372,6 +1382,9 @@ ggplot(Predict, aes(x = .pred, y = resid, colour = ViolentCrimesPerPop.numeric))
     colour = "Crime"
   )
 ```
+An important note is that the coloring in this graph can reveal a systematic prediction bias. The communities with high crime sit above zero, while the communities with low crime sit below zero. This reveals a pattern in the model, that when it came to the models predictions: the crime in low-crime communities would be overestimated, while in high-crime communities would be underestimated. 
+
+Lastly, as to compare the model best with all other models created, the table below was constructed. 
 
 ```{r Comparison2, echo = FALSE, message = FALSE, warning = FALSE}
 row_names <- c("Model Best")
@@ -1382,19 +1395,33 @@ kable(head(StatTable_ALL, n = 9L)) |>
   row_spec(row = row_idx, bold = TRUE, background = "#a1bbed")
 ```
 
+ The table below clearly shows that the model best can explain the largest variation of crime. This is clear since the CV-R^2 is the highest of all models at 0.494, meaning that 49.4% of the variation of crime can be explained by the model. The model also has the least error, which is clearly indicated as it has the lowest RMSE (RMSE = 0.165). 
+
+### Ethical Considerations
+
+When discussing data analysis and predictions it is important to take into consideration any ethical considerations and any potential bias in the data. 
+
+Firstly, it is important to remember that the data set consists of **observational data**. This is because the dataset combines data from different surveys and reports, which could be affected by unmeasured factors. As such any relationships determined are only indicative of correlation and not causation. 
+
+Secondly, when it comes to **reporting bias**, it is important to mention that the dataset includes crime figures, which are only crimes reported and recorded, and as such might not reflect the real value. 
+
+When it comes to **measurement distortion**, it is worth mentioning that the values of our data set were normalized. Normalized values, while they do preserve relative sizes, do not include actual units and magnitudes. 
+
+Moreover, there is also **selection bias**, which is mostly present in the police data. That is because 84% of police data are missing, meaning the data is not able to represent the entirety of the communities analyzed, and more specifically includes data from the larger departments. This does not allow for an accurate outlook for smaller departments, and does not cover the entirety of the communities. 
+
+Lastly, it is important to remember that data might be inaccurate in a way that reinforces **structural bias**. High predicted crime scores could have the result of overpolicing disadvantaged neighborhoods, which then further increases the crime scores recorded. This can allow for stereotypes to be proven incorrectly supported. 
+
+### Conclusion 
+
+As to directly answer our research question, the community statistics that were proven to have the greatest effect on the amount of violent crimes in the community are level of wealth, type of occupation, level of education, and source of income. From the categories tested, police statistics proved to have the least effect on the amount of violent crimes. 
+
+In trying to establish the superior model, two ways of thought were considered. When considering best performance Model Best would be considered superior as it explains 43.1% of variation in the test data, and had the lowest root mean squared error. However, when considering Occam’s Razor, Model All Income (which is the same as Model Best Income) would be considered to be the optimal model, as it both offers a similar level of accuracy like Model Best, while having a smaller number of predictors, maintaining simplicity. 
+
+Finally, our findings regarding policing must be interpreted with caution. The observed low effect on violent crime should be regarded as the result of a restricted sample that limits the model's predictive power, rather than taken as a general conclusion about the effectiveness of policing.
+
+
+
 ## References
-
-Source:
-
-Creator: Michael Redmond (redmond 'at' lasalle.edu); Computer Science; La Salle 
-University; Philadelphia, PA, 19141, USA
--- culled from 1990 US Census, 1995 US FBI Uniform Crime Report, 1990 US Law 
-Enforcement Management and Administrative Statistics Survey, available from ICPSR at U 
-of Michigan.
--- Donor: Michael Redmond (redmond 'at' lasalle.edu); Computer Science; La Salle 
-University; Philadelphia, PA, 19141, USA
--- Date: July 2009
-
 
 Michael Redmond,(2009),Crimes and Communities[Data set].,https://doi.org/10.24432/C53W3X
 
